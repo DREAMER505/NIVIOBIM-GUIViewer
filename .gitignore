@@ -1,7 +1,10 @@
 /public/models/
 /node_modules/
 /docs/
-/NIVIOBIM-GUIViewer-SDK/
+/dist/
+/vendors/NIVIOBIM-GraphicsEngine-SDK/
+/vendors/NIVIOBIM-GraphicsEngineUI-SDK/
+/NIVIOBIM-GraphicsEngineGUIViewer-SDK/
 # macOS system files
 .DS_Store
 .DS_Store?

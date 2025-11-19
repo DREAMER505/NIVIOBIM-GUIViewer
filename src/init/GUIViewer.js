@@ -5,17 +5,15 @@
  * 
  * @file NIVIOBIM GUI Viewer 模块
  * @description 提供BIM模型查看器的GUI界面和功能集成
- * @version 2.0.0
+ * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
 
-import * as UI from '../UI/dist/UINIVIOBIM.bundle.js';
-import * as GraphicsEngine from '../GraphicsEngine/dist/viewer3D.bundle.js';
-import {CubeViewInit} from "./init/ViewCubeInit.module.js";
-import {ToolbarInit} from "./init/ToolbarInit.module.js";
-import {SelectionAndModelProperty,initModelProperty} from "./init/SelectionAndModelProperty.module.js";
-
-import '../UI/dist/UINIVIOBIM.bundle.css';
+import * as UI from '../../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
+import * as GraphicsEngine from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+import {CubeViewInit} from "./ViewCubeInit.module.js";
+import {ToolbarInit} from "./ToolbarInit.module.js";
+import {SelectionAndModelProperty,initModelProperty} from "./SelectionAndModelProperty.module.js";
 
 const {GUI} = UI;
 const {Config,Viewer3D} = GraphicsEngine;

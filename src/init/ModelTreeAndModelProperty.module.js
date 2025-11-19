@@ -1,5 +1,5 @@
-import {Utils} from "../../GraphicsEngine/dist/viewer3D.bundle.js" ;
-import {guiPropertyCreate,guiPropertyClear,initModelProperty} from "./SelectionAndModelProperty.module.js";
+import {Utils} from "../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js" ;
+import {guiPropertyCreate,guiPropertyClear} from "./SelectionAndModelProperty.module.js";
 
 //2.模型树
 /**

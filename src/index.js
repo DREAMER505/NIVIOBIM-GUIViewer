@@ -1,3 +1,4 @@
+import * as NIVIOBIM from './GUIViewer-SDK@v2.1.0.js'
 // 当页面加载完成后，隐藏 loading 屏幕，显示实际内容
 window.addEventListener('load', function() {
     // 隐藏加载屏幕
@@ -5,8 +6,7 @@ window.addEventListener('load', function() {
     // 显示页面内容
     document.getElementById('content').style.display = 'block';
 });
-//1。定义一个变量
-let guiViewer;
+window.NIVIOBIM = NIVIOBIM;
 window.onload = function(){
     console.log("所有资源加载完毕！");
 
@@ -25,6 +25,8 @@ window.onload = function(){
     const modelName = ResloveUrl(location.href);
 //4.实例化Config
     const config = new NIVIOBIM.GraphicsEngine.Config(modelName,domElem);
+    config.setStaticPath('./public/models/');
+    console.log(config);
 //config.loadType = 'LOCAL';
 //config.setCadParams(cadLinks);
 //config.loadType = "";
@@ -33,7 +35,7 @@ window.onload = function(){
         config,
         //successCallback -成功的回调函数
         (GUIViewerInstance)=>{
-            guiViewer = GUIViewerInstance;
+            window.guiViewer = GUIViewerInstance;
             //监听渐进式渲染的进程，非必要
             guiViewer.viewer3D.addEvent(guiViewer.viewer3D,'processInfo',(event)=>{
                 //解构

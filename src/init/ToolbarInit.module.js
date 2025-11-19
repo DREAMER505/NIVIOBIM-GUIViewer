@@ -1,4 +1,4 @@
-import {PluginPackage} from '../../GraphicsEngine/dist/viewer3D.bundle.js';
+import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
 import {ModelTreeAndModelProperty} from "./ModelTreeAndModelProperty.module.js";
 
 /**

@@ -2,8 +2,8 @@
 /node_modules/
 /docs/
 /dist/
-/vendors/NIVIOBIM-GraphicsEngine-SDK/
-/vendors/NIVIOBIM-GraphicsEngineUI-SDK/
+/vendor/NIVIOBIM-GraphicsEngine-SDK/
+/vendor/NIVIOBIM-GraphicsEngineUI-SDK/
 /NIVIOBIM-GraphicsEngineGUIViewer-SDK/
 # macOS system files
 .DS_Store

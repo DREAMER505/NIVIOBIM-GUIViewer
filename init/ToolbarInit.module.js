@@ -1,0 +1,414 @@
+import {PluginPackage} from '../../GraphicsEngine/dist/viewer3D.bundle.js';
+import {ModelTreeAndModelProperty} from "./ModelTreeAndModelProperty.module.js";
+
+/**
+ * 工具条按钮功能的初始化
+ * **/
+class ToolbarInit {
+
+    static defaultView(cameraManager) {
+        cameraManager.orbitCtrl.reset(true);
+    }
+
+    static measure(viewer3D, gui) {
+        viewer3D.selection.enabled = false;
+
+        // const sceneManager = viewer3D.sceneManager;
+        const model = viewer3D.selection.model;
+        const Measure = PluginPackage.Measure;
+        const measure = new Measure(viewer3D,{});
+        measure.setModel(model);
+        measure.addEventListener('update', () => {
+            viewer3D.allRender();
+        });
+        measure.enabled = true;
+
+        //UI交互
+        gui.CARD.measure.addEventListener('mode', (event) => {
+            const mode = event.object;
+            switch (mode) {
+                case 'distanceMode':
+                    measure.setCurrentMode(Measure.MODE.DISTANCE);
+                    break;
+                case 'levelMode':
+                    measure.setCurrentMode(Measure.MODE.LEVEL);
+                    break;
+                case 'angleMode':
+                    measure.setCurrentMode(Measure.MODE.ANGEL);
+                    break;
+                case 'areaClosingLineMode':
+                    measure.setCurrentMode(Measure.MODE.CLOSED_LINE_AREA);
+                    break;
+                case 'areaSurfaceMode':
+                    measure.setCurrentMode(Measure.MODE.MESH_SURFACE_AREA);
+                    break;
+                case 'volumeMode':
+                    measure.setCurrentMode(Measure.MODE.MESH_VOLUME);
+                    break;
+            }
+        });
+        gui.CARD.measure.addEventListener('clear', () => {
+            measure.clear();
+        });
+        //配置
+        gui.CARD.measure.addEventListener('apply', (event) => {
+            const {precision, unit} = event.object;
+
+            updateUnitAndPrecision(unit, precision);
+        });
+
+        function updateUnitAndPrecision(unit, precision) {
+            //接口转换
+            function transUnit(unit) {
+                switch (unit) {
+                    case 'km':
+                        unit = Measure.UNIT.KM;
+                        break;
+                    case 'm':
+                        unit = Measure.UNIT.M;
+                        break;
+                    case 'dm':
+                        unit = Measure.UNIT.DM;
+                        break;
+                    case 'cm':
+                        unit = Measure.UNIT.CM;
+                        break;
+                    case 'mm':
+                        unit = Measure.UNIT.MM;
+                        break;
+                }
+                return unit;
+            }
+
+            function transPrecision(precision) {
+                switch (precision) {
+                    case "1":
+                        precision = Measure.PRECISION.ONE;
+                        break;
+                    case "2":
+                        precision = Measure.PRECISION.TWO;
+                        break;
+                    case "3":
+                        precision = Measure.PRECISION.THREE;
+                        break;
+                    case '4':
+                        precision = Measure.PRECISION.FOUR;
+                        break;
+                    case '5':
+                        precision = Measure.PRECISION.FIVE;
+                        break;
+                }
+                return precision;
+            }
+
+            const UNIT = transUnit(unit);
+            const PRE = transPrecision(precision);
+
+            if (UNIT !== measure.currentUnit) {
+                measure.setCurrentUnit(UNIT);
+            }
+            if (PRE !== measure.currentPrecision) {
+                measure.setCurrentPrecision(PRE);
+            }
+        }
+
+        return measure;
+    }
+
+    static section(viewer3D, gui) {
+        const section = new PluginPackage.Section(viewer3D,{});
+        const interval = section.getBoxInterval();
+        //1.开启引擎剖切
+
+        //2.初始化GUI slider,每一次初始化，都会覆盖原来的
+        const guiSection = gui.CARD.section;
+
+        guiSection.init(
+            interval.min.x, interval.max.x,
+            interval.min.y, interval.max.y,
+            interval.min.z, interval.max.z
+        );
+
+        guiSection.addEventListener('rest', () => {
+            section.reset();
+        });
+        //2.添加恢复默认监听事件,UI控制Plugin
+        //3.添加剖切盒显示与隐藏的监听事件，UI控制Plugin
+        guiSection.addEventListener('visible', () => {
+            section.setBoxVisible(!section.boxVisible);
+            viewer3D.selection.enabled = !section.boxVisible;
+        });
+
+        //4.添加Slider,剖切框、planes联动事件;
+        //4.1 剖切盒影响滚动条
+        section.addEventListener('update', () => {
+            viewer3D.allRender();
+        });
+        section.addEventListener('drag', (event) => {
+            const face = event.object.face;
+            if (!face) return;
+            switch (face.materialIndex) {
+                case 0:
+                    guiSection.setSliderX(-section.planes[0].constant, guiSection.sliderX.getValue()[1]);
+                    break;
+                case 1:
+                    guiSection.setSliderX(guiSection.sliderX.getValue()[0], section.planes[1].constant);
+                    break;
+                case 2:
+                    guiSection.setSliderY(-section.planes[2].constant, guiSection.sliderY.getValue()[1]);
+                    break;
+                case 3:
+                    guiSection.setSliderY(guiSection.sliderY.getValue()[0], section.planes[3].constant);
+                    break;
+                case 4:
+                    guiSection.setSliderZ(-section.planes[4].constant, guiSection.sliderZ.getValue()[1]);
+                    break;
+                case 5:
+                    guiSection.setSliderZ(guiSection.sliderZ.getValue()[0], section.planes[5].constant);
+                    break;
+            }
+            viewer3D.controllingRender();
+        });
+        section.addEventListener('dragend', () => {
+            viewer3D.controlEndRender();
+        })
+
+        //4.2 剖切条影响剖切盒
+        guiSection.addEventListener('slider', (event) => {
+            const {status, axis, index, sign, value} = event.object;
+            switch (status) {
+                case 'change':
+                    section.Box.moveTo(axis, index, sign, value);
+                    viewer3D.controllingRender();
+                    break;
+                case 'slideStop':
+                    viewer3D.controlEndRender();
+                    break;
+            }
+        })
+
+        //设置过滤器
+        viewer3D.selection.setFilter(section.Box.inBox);
+        viewer3D.selection.enabled = false;  //射线拾取关闭
+        section.enabled = true;  //剖切框开启
+        return section;
+    }
+
+    static skybox(viewer3D) {
+        const urls = ['./images/skyboxs/px.jpg', './images/skyboxs/nx.jpg', './images/skyboxs/py.jpg', './images/skyboxs/ny.jpg', './images/skyboxs/pz.jpg', './images/skyboxs/nz.jpg'];
+        const skyBox = new PluginPackage.SkyBox(viewer3D,{});
+        skyBox.addEventListener('render',()=>{
+            viewer3D.allRender();
+        })
+        skyBox.setSkyBoxUrls(urls);
+        skyBox.enabled = true;
+        return skyBox;
+    }
+
+    static drawMapModel(viewer3D, gui, config) {
+        const guiDmm = gui.CARD.drawingMapModel;
+        guiDmm.init(config.cadParams);
+        const dmm = new PluginPackage.DrawingMapModel(viewer3D,{});
+        dmm.enabled = true; //开启
+        dmm.addEvent(dmm, 'update', () => {
+            viewer3D.allRender();
+        });
+        guiDmm.addEventListener('apply', (event) => {
+            const obj = event.object;
+            if (obj.activate) {
+                gui.progress.show();
+                dmm.load(config, obj.name, (obj) => {
+                    if (obj.status === 'end') {
+                        gui.progress.hide();
+                    }
+                    gui.progress.value = obj.value;
+                }, (obj) => {
+                    if (obj.status === 'existed') gui.progress.hide();
+                })
+            } else {
+                dmm.removeCAD(obj.name);
+            }
+        });
+
+        return dmm;
+    }
+
+    static setting(viewer3D, gui) {
+        const cManger = viewer3D.sceneManager.cameraManager;
+        const rManger = viewer3D.renderManager;
+        const lManger = viewer3D.sceneManager.lightManger.directionalLight;
+        const selection = viewer3D.selection;
+
+        const setting = gui.CARD.setting;
+        const {configDefault, environmentDefault, appearanceDefault} = setting;
+        //1.初始化
+        //1.config
+        if (configDefault.mouseConfig.viewCube) {
+            gui.viewCube.show();
+        } else {
+            gui.viewCube.hide();
+        }
+
+        cManger.reverseRotate(configDefault.mouseConfig.mouseRight);
+        selection.reverseMouseButton(configDefault.mouseConfig.mouseRight);
+
+        cManger.reverseDollyDirection(configDefault.mouseConfig.reDolly);
+        cManger.setRotateSpeed(configDefault.mouseConfig.rotateSpeed.value);
+        cManger.setTruckSpeed(configDefault.mouseConfig.truckSpeed.value);
+        cManger.setDollySpeed(configDefault.mouseConfig.dollySpeed.value);
+        cManger.setDampingFactor(configDefault.mouseConfig.dampingFactor.value);
+
+        //2.appearance
+        selection.enableHover = appearanceDefault._mouseMover;
+        rManger.progressEnabled = appearanceDefault._progressiveRendering;
+        //3.env
+        rManger.glRender.setClearColor(environmentDefault._color, 1.0);//设置背景颜色
+        lManger.intensity = environmentDefault._lightIntensity.value; //光照强度
+        //2.添加监听
+        //2.1 config
+        setting.addEventListener('reverseRotate', (event) => {
+            cManger.reverseRotate(event.bool);
+            selection.reverseMouseButton(event.bool);
+        });
+        setting.addEventListener('reverseDolly', (event) => {
+            cManger.reverseDollyDirection(event.bool);
+        });
+        gui.viewCube.addEventListener('close', () => {
+            setting._config._mouseSetting._viewCube.checked = false;
+        });
+        setting.addEventListener('viewCubeChange', (event) => {
+            if (event.bool) {
+                gui.viewCube.show();
+            } else {
+                gui.viewCube.hide();
+            }
+        });
+        setting.addEventListener('rotationSpeedChange', (event) => {
+            cManger.setRotateSpeed(event.value);
+        });
+        setting.addEventListener('truckSpeedChange', (event) => {
+            cManger.setTruckSpeed(event.value);
+        });
+        setting.addEventListener('dollySpeedChange', (event) => {
+            cManger.setDollySpeed(event.value);
+        });
+        setting.addEventListener('dampChange', (event) => {
+            cManger.setDampingFactor(event.value);
+        });
+        //2.2 appearance
+        setting.addEventListener('mouseHover', (event) => {
+            selection.enableHover = event.bool;
+            if (event.bool === false) selection.clearHover();
+        });
+        setting.addEventListener('progressiveRendering', (event) => {
+            rManger.progressEnabled = event.bool;
+        })
+        //2.3 evn
+        setting.addEventListener('color', (event) => {
+            rManger.glRender.setClearColor(event.color, 1.0);//设置背景颜色
+            viewer3D.allRender();
+        });
+        //曝光强度
+        rManger.setToneMappingExposure(setting.environmentDefault._lightIntensity.value);
+        setting.addEventListener('lightIntensityChange', (event) => {
+            // rManger.toneMappingExposure = event.value;
+            rManger.setToneMappingExposure(event.value);
+            viewer3D.allRender();
+        });
+
+    }
+
+    static modelTree = ModelTreeAndModelProperty;
+
+    static walk(viewer3D,gui){
+        // const cameraManager = viewer3D.sceneManager.cameraManager;
+        // const selection = viewer3D.selection;
+        const guiWalk = gui.CARD.walk;
+        const fpsControl = new PluginPackage.FirstPersonCtrl(viewer3D,{});
+
+        //1.初始化,UI驱动参数配置
+        fpsControl.moveSpeed = guiWalk.moveSpeed;
+        fpsControl.enableGravity = guiWalk._gravity.checked;
+        fpsControl.enableCollision = guiWalk._collision.checked;
+
+        guiWalk.addEventListener('gravity',(event)=>{
+            fpsControl.enableGravity = event.bool;
+        });
+        guiWalk.addEventListener('collision',(event)=>{
+            fpsControl.enableCollision = event.bool;
+        });
+        guiWalk.addEventListener('moveSpeedChange',(event)=>{
+            fpsControl.moveSpeed = event.speed;
+        });
+
+        if(guiWalk.isMobile){
+            guiWalk.mobileDevice.addEventListener('move',eightDirection);
+            guiWalk.mobileDevice.addEventListener('end',()=>{
+                fpsControl.__isMoving = false;
+                fpsControl.moveStop();
+            });
+            guiWalk.mobileDevice.addEventListener('up',(event)=>{
+                if(event.enabledMove === true){
+                    fpsControl.moveUp();
+                }else{
+                    fpsControl.stopUp();
+                }
+            });
+
+            guiWalk.mobileDevice.addEventListener('down',(event)=>{
+                if(event.enabledMove === true){
+                   fpsControl.moveDown();
+                }else{
+                    fpsControl.stopDown();
+                }
+            });
+            function eightDirection(event){
+                fpsControl.__isMoving = true;
+                const deg = Math.round(event.data.angle.degree,1);
+                /*
+                     圆模型，以0°为基准，逆时针旋转360°，取正负15°为阈值区间。
+                     一共八个方向
+                */
+
+                //初始化
+                fpsControl.moveStop();
+
+                if((deg>=0 && deg <=15) || (deg>=345 && deg <=360))
+                {
+                    //right
+                    fpsControl.moveRight();
+                }else if(deg >15 && deg <75){
+                    //right-up
+                    fpsControl.moveRight();
+                    fpsControl.moveFront();
+                }else if(deg >= 75 && deg <=105){
+                    //up
+                    fpsControl.moveFront();
+                }else if(deg >105 && deg <165){
+                    //left-up
+                    fpsControl.moveLeft();
+                    fpsControl.moveFront();
+                }else if(deg >=165 && deg <= 195){
+                    //left
+                    fpsControl.moveLeft();
+                }else if(deg >195 && deg < 255){
+                    //left-down
+                    fpsControl.moveLeft();
+                    fpsControl.moveBack();
+                }else if(deg >=255 && deg <= 285){
+                    //down
+                    fpsControl.moveBack();
+                }else if(deg >285 && deg < 345){
+                    //right-down
+                    fpsControl.moveRight();
+                    fpsControl.moveBack();
+                }
+            }
+        }
+        return fpsControl;
+    }
+}
+
+export {
+    ToolbarInit
+}

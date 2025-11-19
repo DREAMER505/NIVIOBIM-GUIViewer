@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CH">
+<head>
+    <meta charset="UTF-8">
+    <title>逆维悦动</title>
+    <link rel="stylesheet" type="text/css" href="app.css">
+    <!--引入NIVIOBIM的css样式库-->
+    <link rel="stylesheet" type="text/css" href="dist/NIVIOBIM.bundle.css">
+</head>
+<body>
+<!-- Loading 屏幕 -->
+<div id="loading-screen">
+    <div class="bouncing-ball"></div>
+    <div class="loading-text">
+        <!-- 每个字母都放在 <span> 标签内以便应用单独的动画 -->
+        <span style="animation-delay: 0s;">N</span>
+        <span style="animation-delay: 0.1s;">I</span>
+        <span style="animation-delay: 0.2s;">V</span>
+        <span style="animation-delay: 0.3s;">I</span>
+        <span style="animation-delay: 0.4s;">O</span>
+        <span style="animation-delay: 0.5s;">B</span>
+        <span style="animation-delay: 0.6s;">I</span>
+        <span style="animation-delay: 0.7s;">M</span>
+        <span style="animation-delay: 0.8s;">初</span>
+        <span style="animation-delay: 0.9s;">始</span>
+        <span style="animation-delay: 0.10s;">化</span>
+        <span style="animation-delay: 0.11s;">...</span>
+    </div>
+</div>
+
+<!-- 页面主要内容 -->
+<div id="content">
+    <div id="App"></div>
+</div>
+<!--引入NIVIOBIM的js库-->
+<script src="dist/NIVIOBIM.bundle.js"></script>
+<!--编写你的APP应用-->
+<script src="local.js"></script>
+</body>
+</html>

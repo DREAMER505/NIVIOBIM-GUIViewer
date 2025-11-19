@@ -1,0 +1,12 @@
+/public/models/
+/node_modules/
+/docs/
+/NIVIOBIM-GUIViewer-SDK/
+# macOS system files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

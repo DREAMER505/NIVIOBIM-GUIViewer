@@ -2,7 +2,13 @@
  * @license
  * Copyright 2010-2022 北京逆维悦动科技有限公司 Authors
  * @see https://www.niviobim.com
+ * 
+ * @file NIVIOBIM GUI Viewer 模块
+ * @description 提供BIM模型查看器的GUI界面和功能集成
+ * @version 2.0.0
+ * @author NIVIOBIM Team
  * **/
+
 import * as UI from '../UI/dist/UINIVIOBIM.bundle.js';
 import * as GraphicsEngine from '../GraphicsEngine/dist/viewer3D.bundle.js';
 import {CubeViewInit} from "./init/ViewCubeInit.module.js";
@@ -16,13 +22,30 @@ const {Config,Viewer3D} = GraphicsEngine;
 const nwydExtension = '.nivio';
 
 /**
- * 表示一个Viewer的类
- * **/
+ * NIVIOBIM GUI Viewer 类
+ * @class GUIViewer
+ * @description 集成图形引擎和UI界面的BIM模型查看器
+ * @example
+ * // 创建GUIViewer实例
+ * GUIViewer.Initializer(config, (viewer) => {
+ *   console.log('Viewer initialized successfully');
+ * }, (error) => {
+ *   console.error('Failed to initialize viewer:', error);
+ * });
+ */
 class GUIViewer{
     /**
      * 插件注册集
-     *
-     * **/
+     * @static
+     * @type {Object}
+     * @property {Array} CubeView - 立方体视图插件 [插件名称, 是否启用]
+     * @property {Array} VRScene - 虚拟场景插件 [插件名称, 是否启用]
+     * @property {Array} Section - 剖切插件 [插件名称, 是否启用]
+     * @property {Array} DrawMapModel - 图模映射插件 [插件名称, 是否启用]
+     * @property {Array} Measure - 测量插件 [插件名称, 是否启用]
+     * @property {Array} ModelTree - 模型树插件 [插件名称, 是否启用]
+     * @property {Array} Walk - 漫游插件 [插件名称, 是否启用]
+     */
     static PLUGINS = {
         'CubeView': ['CUBE_VIEW', true],
         'VRScene': ['VR_SCENE', false],
@@ -32,12 +55,22 @@ class GUIViewer{
         'ModelTree': ['MODEL_TREE', false],
         'Walk': ['WALK',true]
     }
+
     /**
      * 静态方法，初始化Viewer
-     * @param {Config} config - 配置类实例;
-     * @param {function(GUIViewer)} successCallback - 成功的回调函数;
-     * @param {function(Error)} errorCallback -失败的回调函数;
-     **/
+     * @static
+     * @param {Config} config - 配置类实例
+     * @param {function(GUIViewer)} successCallback - 成功的回调函数
+     * @param {function(Error)} errorCallback - 失败的回调函数
+     * @returns {void}
+     * @throws {Error} 当配置参数不是Config实例时抛出错误
+     * @example
+     * GUIViewer.Initializer(config, (viewer) => {
+     *   // 初始化成功后的处理
+     * }, (error) => {
+     *   // 初始化失败后的处理
+     * });
+     */
     static Initializer(config,successCallback,errorCallback){
         if(!(config instanceof Config)) {
             console.error(`the first parameter of [${config}] is not a instance of NIVIOBIM's config`);
@@ -85,23 +118,37 @@ class GUIViewer{
 
     /**
      * 创建一个Viewer的实例
-     * @param {Viewer3D} viewer3D -一个Viewer3D实例
-     * @param {GUI} gui -一个GUI实例
-     * @param {Config} config -一个Config实例
-     **/
+     * @constructor
+     * @param {Viewer3D} viewer3D - 图形引擎Viewer3D实例
+     * @param {GUI} gui - UI界面实例
+     * @param {Config} config - 配置实例
+     * @description 初始化GUIViewer实例，设置双向链接，初始化插件和事件处理器
+     * @example
+     * const viewer = new GUIViewer(viewer3D, gui, config);
+     */
     constructor(viewer3D,gui,config) {
+        /**
+         * 实例名称
+         * @type {string}
+         */
         this.name = 'NIVIOBIMEngine';
+        
         /**
-         * GraphicEngine 实例
-         * **/
+         * 图形引擎实例
+         * @type {Viewer3D}
+         */
         this.viewer3D = viewer3D;
+        
         /**
-         * UI 实例
-         **/
+         * UI界面实例
+         * @type {GUI}
+         */
         this.gui = gui;
+        
         /**
-         * Config 实例
-         **/
+         * 配置实例
+         * @type {Config}
+         */
         this.config = config;
 
         //1.隐藏功能按钮，待加载完毕后再显示
@@ -126,7 +173,11 @@ class GUIViewer{
         const cubeView = CubeViewInit(viewer3D,{containerDom:gui.viewCube.body});
         extensionManager.addPlugin(this.PLUGINS.CubeView[0],cubeView,this.PLUGINS.CubeView[1]);
 
-        //2.构件选择与菜单的联动
+        /**
+         * 构件选择与菜单的联动初始化
+         * @private
+         * @type {function}
+         */
         this._selectionAndModelProperty = ()=>{
             SelectionAndModelProperty(viewer3D,gui);
         }
@@ -134,7 +185,20 @@ class GUIViewer{
         //3.初始化设置
         ToolbarInit.setting(viewer3D,gui);
 
-        //4.toolbar
+        /**
+         * 工具栏事件初始化
+         * @private
+         * @type {function}
+         * @description 初始化工具栏所有按钮的事件处理器，包括：
+         * - 漫游功能
+         * - 默认视图
+         * - 虚拟场景
+         * - 剖切模块
+         * - 图模映射
+         * - 测量功能
+         * - 模型树
+         * - 模型属性
+         */
         this._toolbarEventInit = ()=>{
             //1.漫游
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.WALK,(bool)=>{
@@ -252,21 +316,44 @@ class GUIViewer{
 
     /**
      * 初始化GUI-Toolbar的可见性和功能
-     **/
+     * @returns {void}
+     * @description 显示工具栏，初始化选择与模型属性联动，初始化工具栏事件
+     * @example
+     * viewer.init();
+     */
     init(){
         this.gui.toolbar.show();
         this._selectionAndModelProperty();
         this._toolbarEventInit();
     }
+
     /**
      * 清除实例
-     **/
+     * @returns {void}
+     * @description 释放图形引擎和UI界面的资源
+     * @example
+     * viewer.dispose();
+     */
     dispose(){
         this.viewer3D.dispose();
         this.gui.dispose();
     }
 }
 
+/**
+ * 导出GUIViewer类
+ * @exports GUIViewer
+ */
+
+/**
+ * 导出UI模块
+ * @exports UI
+ */
+
+/**
+ * 导出图形引擎模块
+ * @exports GraphicsEngine
+ */
 export {
     GUIViewer,
     UI,

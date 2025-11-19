@@ -26,10 +26,12 @@ window.onload = function(){
 //4.实例化Config
     const config = new NIVIOBIM.GraphicsEngine.Config(modelName,domElem);
     config.setStaticPath('./public/models/');
-    console.log(config);
-//config.loadType = 'LOCAL';
-//config.setCadParams(cadLinks);
-//config.loadType = "";
+// 设置依赖库的路径    
+    config.Vendor_PATH = './vendor/NIVIOBIM-GraphicsEngine-SDK/vendor/';
+    //1:本地模式 
+    config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.Local;
+    //2.SaaS模式
+    //config.currentLoadType = GraphicsEngine.Config.LoadType.SaaS;
 //5.初始化引擎
     NIVIOBIM.GUIViewer.Initializer(
         config,

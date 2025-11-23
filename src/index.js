@@ -10,28 +10,31 @@ window.NIVIOBIM = NIVIOBIM;
 window.onload = function(){
     console.log("所有资源加载完毕！");
 
-    const cadLinks = [
-        {
-            'id':'level_1',
-            'name':'第一层',
-            'children':[
-                '机房布置图',
-            ]
-        },
-    ];
+    // const cadLinks = [
+    //     {
+    //         'id':'level_1',
+    //         'name':'第一层',
+    //         'children':[
+    //             '机房布置图',
+    //         ]
+    //     },
+    // ];
 //2.获取container
     const domElem = document.getElementById('App');
 //3.模型的名称
     const modelName = ResloveUrl(location.href);
+    if(!modelName){      
+        return alert('模型不存在!');
+    }
 //4.实例化Config
     const config = new NIVIOBIM.GraphicsEngine.Config(modelName,domElem);
     config.setStaticPath('./public/models/');
 // 设置依赖库的路径    
     config.Vendor_PATH = './vendor/NIVIOBIM-GraphicsEngine-SDK/vendor/';
     //1:本地模式 
-    config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.Local;
-    //2.SaaS模式
-    //config.currentLoadType = GraphicsEngine.Config.LoadType.SaaS;
+    //config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.Local;
+    //2.SaaS模式(默认)
+    //config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.SaaS;
 //5.初始化引擎
     NIVIOBIM.GUIViewer.Initializer(
         config,

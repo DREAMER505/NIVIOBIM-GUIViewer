@@ -195,7 +195,8 @@ class ToolbarInit {
     }
 
     static skybox(viewer3D) {
-        const urls = ['./images/skyboxs/px.jpg', './images/skyboxs/nx.jpg', './images/skyboxs/py.jpg', './images/skyboxs/ny.jpg', './images/skyboxs/pz.jpg', './images/skyboxs/nz.jpg'];
+        const publicPath = './public/images/skyboxs/';
+        const urls = [ `${publicPath}px.jpg`, `${publicPath}nx.jpg`, `${publicPath}py.jpg`, `${publicPath}ny.jpg`, `${publicPath}pz.jpg`, `${publicPath}nz.jpg`];
         const skyBox = new PluginPackage.SkyBox(viewer3D,{});
         skyBox.addEventListener('render',()=>{
             viewer3D.allRender();

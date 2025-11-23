@@ -113,6 +113,12 @@ module.exports = (env, argv) => {
                 inject: false,
                 minify: isProduction ? true : false
             }),
+            new HtmlWebpackPlugin({
+                template: './src/local.html', 
+                filename: 'local.html',
+                inject: false,
+                minify: isProduction ? true : false
+            }),
             // 复制静态资源
             new CopyWebpackPlugin({
                 patterns: [
@@ -125,6 +131,10 @@ module.exports = (env, argv) => {
                 {
                     from:'./src/index.js',
                     to:'index.js'
+                },
+                {
+                    from:'./src/local.js',
+                    to:'local.js'
                 },
                 // 复制 vendor 目录下的第三方库
                 { 

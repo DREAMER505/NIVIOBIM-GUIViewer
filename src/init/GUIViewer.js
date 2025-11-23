@@ -17,8 +17,41 @@ import {SelectionAndModelProperty,initModelProperty} from "./SelectionAndModelPr
 
 const {GUI} = UI;
 const {Config,Viewer3D} = GraphicsEngine;
-const nwydExtension = '.nivio';
 
+const acceptExtension = Object.freeze(
+    {
+        glb:'glb',
+        nivio:'nivio'
+    }
+);
+function getFileExtension(filename) {
+    return filename.match(/\.([^.]+)$/)?.[1] || '';
+}
+function getFileNameWithoutExtension(filename) {
+    return filename.replace(/\.[^/.]+$/, "");
+}
+function loadedInfoCompose(progress, gui, viewer3D) {
+    if (progress.status === 'close') {
+        gui.ROOT.init();
+        setTimeout(gui.progress.hide, 500);
+    } else {
+        gui.progress.show();
+        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
+        gui.progress.value = parseInt(progress.loaded / progress.total * 100);
+    }
+}
+function loadedGltfCompose(progress, gui, viewer3D) {
+    if (progress.status === 'loading') {
+        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
+        gui.progress.show();
+        gui.progress.value = progress.value;
+    } else if (progress.status === 'disposing') {
+        gui.progress.setValue = 99;
+    } else {
+        gui.ROOT.init();
+        gui.progress.hide();
+    }
+}
 /**
  * NIVIOBIM GUI Viewer 类
  * @class GUIViewer
@@ -79,39 +112,22 @@ class GUIViewer{
         //2.初始化引擎配置
         const engineConfig = config.clone();
         engineConfig.container = gui.graphicsEngineContainer;
-        function onProgress (progress) {
-            //2.1流逝加载
-            switch (config.loadType) {
-                case "STREAM":
-                case "LOCAL":
-                    if (progress.status === 'close') {
-                        gui.ROOT.init();
-                        setTimeout(gui.progress.hide, 500);
-                    } else {
-                        gui.progress.show();
-                        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
-                        gui.progress.value = parseInt(progress.loaded / progress.total * 100);
-                    }
-                    break;
-                default:
-                    if (progress.status === 'loading') {
-                        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
-                        gui.progress.show();
-                        gui.progress.value = progress.value;
-                    } else if (progress.status === 'disposing') {
-                        gui.progress.setValue = 99;
-                    } else {
-                        gui.ROOT.init();
-                        gui.progress.hide();
-                    }
-                    break;
-            }
-        }
+
         //3.初始化引擎
         const viewer3D = Viewer3D.Initializer(engineConfig, onProgress,errorCallback);
         //4.实例化GUI
         const guiViewer = new GUIViewer(viewer3D,gui,config);
         if(successCallback instanceof Function) successCallback(guiViewer);
+
+        function onProgress (progress) {
+            //加载的是nivio格式的模型，无论是本地还是网络，都是通过流加载的。
+            if(progress.LoadType === 'STREAM'){
+                loadedInfoCompose(progress, gui, viewer3D);
+            //加载的是glb格式，无论是本地的，还是网络的，都是通过进度加载的。
+            }else{
+                loadedGltfCompose(progress, gui, viewer3D);
+            }
+        }
     }
 
     /**
@@ -162,13 +178,19 @@ class GUIViewer{
 
         const sceneManager = this.viewer3D.sceneManager;
         const camManager = sceneManager.cameraManager;
+        const renderManager = viewer3D.renderManager;
 
+        //开启sRGB编码
+        renderManager.glRender.outputEncoding = THREE.sRGBEncoding
         //关闭和删除FPS
         this.viewer3D.renderManager.FPS.enabled = false;
         delete this.viewer3D.renderManager._FPS;
 
         //1.导航器初始化
-        const cubeView = CubeViewInit(viewer3D,{containerDom:gui.viewCube.body});
+        const cubeView = CubeViewInit(viewer3D,{
+            containerDom:gui.viewCube.body,
+            fontDataUrl:`${config.Vendor_PATH}threeJs/fonts/helvetiker_regular.typeface.json`
+        });
         extensionManager.addPlugin(this.PLUGINS.CubeView[0],cubeView,this.PLUGINS.CubeView[1]);
 
         /**
@@ -285,27 +307,30 @@ class GUIViewer{
             });
         }
 
-
-        //5.添加加载本地模型事件
-        gui.navbar.addEvent(gui.navbar,'loadModelClick',(event) =>{
+        //添加模型加载事件。暂时不支持对多模型添加。
+         gui.navbar.addEvent(gui.navbar,'loadModelClick',(event) =>{
             const input = event.input;
             input.addEventListener('change',(event)=>{
                 const files = event.target.files;
                 for(let file of files){
-                    if(file.name.includes(nwydExtension)){
-                        viewer3D.loadLocalModelByStream(file,()=>{},(progress)=>{
-                            if (progress.status === 'close') {
-                                gui.ROOT.init();
-                                setTimeout(gui.progress.hide, 500);
-                            } else {
-                                gui.progress.show();
-                                gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
-                                gui.progress.value = parseInt(progress.loaded / progress.total * 100);
-                            }
-                        },(e)=>{return new Error(e)});
-                    }else{
-                        alert('错误！您的数据格式不是标准的逆维悦动数据！');
-                        break;
+                    const extension = getFileExtension(file.name);
+                    switch (extension) {
+                        case acceptExtension.glb:
+                            viewer3D.loadLocalGlb(
+                                file,
+                                ()=>{},
+                                (progress)=>{loadedGltfCompose(progress, gui, viewer3D);},
+                                (error) => console.error('加载失败:', error)
+                            );
+                            break;                    
+                        case acceptExtension.nivio:
+                            viewer3D.loadLocalModel(
+                            file,
+                            ()=>{},
+                            (progress)=>{loadedInfoCompose(progress,gui,viewer3D);},
+                            (error) => console.error('加载失败:', error)
+                            );
+                            break;
                     }
                 }
             });
@@ -357,3 +382,4 @@ export {
     UI,
     GraphicsEngine
 }
+

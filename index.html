@@ -33,6 +33,21 @@
     <div id="content">
         <div id="App"></div>
     </div>
+    <!--引入NIVIOBIM的js库-->
+    <script type="module">
+        import * as NIVIOBIM_UI_SDK from './vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
+        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+        window.NIVIOBIM_CORE_SDK = NIVIOBIM_CORE_SDK;
+        window.NIVIOBIM_UI_SDK = NIVIOBIM_UI_SDK;
+        // PluginPackage不预加载，在需要时动态加载
+        window.loadPluginPackage = async () => {
+            if (!window.NIVIOBIM_PLUGINS) {
+                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js');
+                window.NIVIOBIM_PLUGINS = module;
+            }
+            return window.NIVIOBIM_PLUGINS;
+        };       
+    </script>
     <!--编写你的APP应用-->
     <script type="module" src="index.js"></script>
 </body>

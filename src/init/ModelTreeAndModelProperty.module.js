@@ -1,6 +1,6 @@
-import {Utils} from "../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js" ;
 import {guiPropertyCreate,guiPropertyClear} from "./SelectionAndModelProperty.module.js";
 
+const {Utils} = window.NIVIOBIM_CORE_SDK;
 //2.模型树
 /**
  * @param {Viewer3D} viewer3D

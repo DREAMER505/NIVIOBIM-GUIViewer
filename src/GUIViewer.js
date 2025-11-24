@@ -8,8 +8,9 @@
  * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
-import {GUI,CORE} from "../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js";
-import { Config, Viewer3D } from '../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+// 使用全局变量引用外部SDK
+const { GUI, CORE } = window.NIVIOBIM_UI_SDK;
+const { Config, Viewer3D } = window.NIVIOBIM_CORE_SDK;
 import {ToolbarInit} from "./init/ToolbarInit.module.js";
 import {SelectionAndModelProperty,initModelProperty} from "./init/SelectionAndModelProperty.module.js";
 
@@ -116,7 +117,6 @@ class GUIViewer{
             console.error(`the first parameter of [${config}] is not a instance of NIVIOBIM's config`);
             return;
         }
-        const {GUI,CORE} = await import('../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js');
         //1.初始化UI界面，这里应该可以利用懒加载
         const gui =  GUI.Initializer(config.container.getAttribute('id'));
         //2.初始化引擎配置
@@ -357,7 +357,7 @@ class GUIViewer{
      * viewer.init();
      */
     async init(){   
-        const PluginPackage = await import('../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js'); 
+        const PluginPackage = await window.loadPluginPackage();
         this._selectionAndModelProperty();
         this._toolbarEventInit(PluginPackage.default);
         this._cubeViewInit(PluginPackage.default);   

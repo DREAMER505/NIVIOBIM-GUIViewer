@@ -22,7 +22,7 @@ module.exports = (env, argv) => {
                 console.log(`当前打包模块-${pathData.chunk.name}`);
                 return `${pathData.chunk.name}.js`;
             },
-            clean: true
+            clean: true,
         },
         // ===================== 开发服务器配置 =====================
         devServer: {
@@ -45,6 +45,7 @@ module.exports = (env, argv) => {
         optimization: {
             splitChunks:false,
             runtimeChunk: false,
+            chunkIds: 'named',
             // 生产模式下的额外优化
             ...(isProduction ? {
             minimize: true,

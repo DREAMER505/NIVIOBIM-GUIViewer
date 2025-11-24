@@ -8,31 +8,46 @@
     <link rel="stylesheet" type="text/css" href="./vendor/NIVIOBIM-GraphicsEngineUI-SDK/Viewer@v2.1.0.css">
 </head>
 <body>
-<!-- Loading 屏幕 -->
-<div id="loading-screen">
-    <div class="bouncing-ball"></div>
-    <div class="loading-text">
-        <!-- 每个字母都放在 <span> 标签内以便应用单独的动画 -->
-        <span style="animation-delay: 0s;">N</span>
-        <span style="animation-delay: 0.1s;">I</span>
-        <span style="animation-delay: 0.2s;">V</span>
-        <span style="animation-delay: 0.3s;">I</span>
-        <span style="animation-delay: 0.4s;">O</span>
-        <span style="animation-delay: 0.5s;">B</span>
-        <span style="animation-delay: 0.6s;">I</span>
-        <span style="animation-delay: 0.7s;">M</span>
-        <span style="animation-delay: 0.8s;">初</span>
-        <span style="animation-delay: 0.9s;">始</span>
-        <span style="animation-delay: 0.10s;">化</span>
-        <span style="animation-delay: 0.11s;">...</span>
+    <!-- Loading 屏幕 -->
+    <div id="loading-screen">
+        <div class="bouncing-ball"></div>
+        <div class="loading-text">
+            <!-- 每个字母都放在 <span> 标签内以便应用单独的动画 -->
+            <span style="animation-delay: 0s;">N</span>
+            <span style="animation-delay: 0.1s;">I</span>
+            <span style="animation-delay: 0.2s;">V</span>
+            <span style="animation-delay: 0.3s;">I</span>
+            <span style="animation-delay: 0.4s;">O</span>
+            <span style="animation-delay: 0.5s;">B</span>
+            <span style="animation-delay: 0.6s;">I</span>
+            <span style="animation-delay: 0.7s;">M</span>
+            <span style="animation-delay: 0.8s;">初</span>
+            <span style="animation-delay: 0.9s;">始</span>
+            <span style="animation-delay: 0.10s;">化</span>
+            <span style="animation-delay: 0.11s;">...</span>
+        </div>
     </div>
-</div>
 
-<!-- 页面主要内容 -->
-<div id="content">
-    <div id="App"></div>
-</div>
-<!--编写你的APP应用-->
-<script type="module" src="local.js"></script>
+    <!-- 页面主要内容 -->
+    <div id="content">
+        <div id="App"></div>
+    </div>
+    <!--引入NIVIOBIM的js库-->
+    <script type="module">
+        import * as NIVIOBIM_UI_SDK from './vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
+        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+        window.NIVIOBIM_CORE_SDK = NIVIOBIM_CORE_SDK;
+        window.NIVIOBIM_UI_SDK = NIVIOBIM_UI_SDK;
+        // PluginPackage不预加载，在需要时动态加载
+        window.loadPluginPackage = async () => {
+            if (!window.NIVIOBIM_PLUGINS) {
+                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js');
+                window.NIVIOBIM_PLUGINS = module;
+            }
+            return window.NIVIOBIM_PLUGINS;
+        };       
+    </script>
+    <!--编写你的APP应用-->
+    <script type="module" src="local.js"></script>
 </body>
 </html>

@@ -13,25 +13,20 @@ module.exports = (env, argv) => {
     return {
         mode: mode,
         entry: {
-            GUIViewer:{
-                import: './src/init/GUIViewer.js',
-            }
+            index:'./index.js',
+            local:'./lcoal.js'
         },
         context: __dirname,
         output: {
-            path: path.join(__dirname,'NIVIOBIM-GraphicsEngineGUIViewer-SDK'),
-            filename: ()=>{
-                return `GUIViewer-SDK@v${version}.js`;
+            path: path.join(__dirname,'dist'),
+            filename: (pathData)=>{
+                console.log(`当前打包模块-${pathData.chunk.name}`);
+                return `dist/${pathData.chunk.name}@v${version}.js`;
             },
             clean: true,
             library: {
                 type: 'module',
             },
-            module: true,
-        },
-        // ===================== 实验性功能 =====================
-        experiments: {
-            outputModule: true
         },
         // ===================== 开发服务器配置 =====================
         devServer: {
@@ -52,6 +47,7 @@ module.exports = (env, argv) => {
         },
         // ===================== 优化配置 =====================
         optimization: {
+            // 关键修改：禁用代码分割，避免生成额外chunk文件
             splitChunks: false,
             runtimeChunk: false,
             // 生产模式下的额外优化
@@ -108,13 +104,13 @@ module.exports = (env, argv) => {
         plugins: [
             // HTML 模板处理
             new HtmlWebpackPlugin({
-                template: './src/index.html', 
+                template: 'index.html', 
                 filename: 'index.html',
                 inject: false,
                 minify: isProduction ? true : false
             }),
             new HtmlWebpackPlugin({
-                template: './src/local.html', 
+                template: 'local.html', 
                 filename: 'local.html',
                 inject: false,
                 minify: isProduction ? true : false
@@ -127,18 +123,9 @@ module.exports = (env, argv) => {
                     from:'./src/app.css',
                     to:'app.css'
                 },
-                //复制index.js
-                {
-                    from:'./src/index.js',
-                    to:'index.js'
-                },
-                {
-                    from:'./src/local.js',
-                    to:'local.js'
-                },
                 // 复制 vendor 目录下的第三方库
                 { 
-                    from: 'vendor', 
+                    from: 'vendor/NIVIOBIM-GraphicsEngine-SDK/vendor/', 
                     to: 'vendor',
                     filter: (resourcePath) => !resourcePath.endsWith('.DS_Store')
                 },

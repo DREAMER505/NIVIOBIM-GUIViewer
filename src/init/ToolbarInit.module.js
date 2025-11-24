@@ -1,4 +1,3 @@
-//import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
 import {ModelTreeAndModelProperty} from "./ModelTreeAndModelProperty.module.js";
 
 let PluginPackage;

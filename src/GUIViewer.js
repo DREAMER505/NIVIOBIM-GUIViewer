@@ -8,11 +8,11 @@
  * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
-import {GUI} from '../../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
-import {Config,Viewer3D} from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
-import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
-import {ToolbarInit} from "./ToolbarInit.module.js";
-import {SelectionAndModelProperty,initModelProperty} from "./SelectionAndModelProperty.module.js";
+import {GUI,CORE} from "../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js";
+import { Config, Viewer3D } from '../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+import {ToolbarInit} from "./init/ToolbarInit.module.js";
+import {SelectionAndModelProperty,initModelProperty} from "./init/SelectionAndModelProperty.module.js";
+
 
 const acceptExtension = Object.freeze(
     {
@@ -110,11 +110,13 @@ class GUIViewer{
      *   // 初始化失败后的处理
      * });
      */
-    static Initializer(config,successCallback,errorCallback){
+    static async Initializer(config,successCallback,errorCallback){
+        //
         if(!(config instanceof Config)) {
             console.error(`the first parameter of [${config}] is not a instance of NIVIOBIM's config`);
             return;
         }
+        const {GUI,CORE} = await import('../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js');
         //1.初始化UI界面，这里应该可以利用懒加载
         const gui =  GUI.Initializer(config.container.getAttribute('id'));
         //2.初始化引擎配置
@@ -354,10 +356,11 @@ class GUIViewer{
      * @example
      * viewer.init();
      */
-    init(){       
+    async init(){   
+        const PluginPackage = await import('../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js'); 
         this._selectionAndModelProperty();
-        this._toolbarEventInit(PluginPackage);
-        this._cubeViewInit(PluginPackage);   
+        this._toolbarEventInit(PluginPackage.default);
+        this._cubeViewInit(PluginPackage.default);   
         this.gui.toolbar.show(); 
     }
 

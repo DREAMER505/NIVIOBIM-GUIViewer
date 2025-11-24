@@ -1,4 +1,4 @@
-import GUIViewer from './GUIViewer-SDK@v2.1.0.js'
+import GUIViewer from './dist/GUIViewer-SDK@v2.1.0.js'
 // 当页面加载完成后，隐藏 loading 屏幕，显示实际内容
 window.addEventListener('load', function() {
     // 隐藏加载屏幕

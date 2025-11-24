@@ -4,7 +4,6 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const TerserPlugin = require('terser-webpack-plugin');
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin'); 
 const CopyWebpackPlugin = require('copy-webpack-plugin');
-const version = require('./package.json').version;
 
 module.exports = (env, argv) => {
       // 根据命令行参数自动确定模式
@@ -127,8 +126,8 @@ module.exports = (env, argv) => {
                 },
                 // 复制 public 目录（供本地模型加载）
                 { 
-                    from: 'public', 
-                    to: 'public',
+                    from: 'public/images/', 
+                    to: 'public/images/',
                 },
                 // 复制 favicon
                 { 

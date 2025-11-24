@@ -1,4 +1,4 @@
-import * as NIVIOBIM from './GUIViewer-SDK@v2.1.0.js'
+import GUIViewer from './GUIViewer-SDK@v2.1.0.js'
 // 当页面加载完成后，隐藏 loading 屏幕，显示实际内容
 window.addEventListener('load', function() {
     // 隐藏加载屏幕
@@ -6,7 +6,7 @@ window.addEventListener('load', function() {
     // 显示页面内容
     document.getElementById('content').style.display = 'block';
 });
-window.NIVIOBIM = NIVIOBIM;
+
 window.onload = function(){
     console.log("所有资源加载完毕！");
 
@@ -27,16 +27,16 @@ window.onload = function(){
         return alert('模型不存在!');
     }
 //4.实例化Config
-    const config = new NIVIOBIM.GraphicsEngine.Config(modelName,domElem);
+    const config = new GUIViewer.Config(modelName,domElem);
     config.setStaticPath('./public/models/');
 // 设置依赖库的路径    
     config.Vendor_PATH = './vendor/NIVIOBIM-GraphicsEngine-SDK/vendor/';
     //1:本地模式 
-    //config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.Local;
+    //config.currentLoadType = GUIViewer.Config.LoadType.Local;
     //2.SaaS模式(默认)
-    //config.currentLoadType = NIVIOBIM.GraphicsEngine.Config.LoadType.SaaS;
+    //config.currentLoadType = GUIViewer.Config.LoadType.SaaS;
 //5.初始化引擎
-    NIVIOBIM.GUIViewer.Initializer(
+    GUIViewer.Initializer(
         config,
         //successCallback -成功的回调函数
         (GUIViewerInstance)=>{

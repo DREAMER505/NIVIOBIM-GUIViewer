@@ -8,15 +8,11 @@
  * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
-
-import * as UI from '../../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
-import * as GraphicsEngine from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
-import {CubeViewInit} from "./ViewCubeInit.module.js";
+import {GUI} from '../../vendor/NIVIOBIM-GraphicsEngineUI-SDK/NIVIOBIM-GraphicsEngineUI-SDK@v2.1.0.js';
+import {Config,Viewer3D} from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/core/viewer3D@2.1.0.module.js';
+import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
 import {ToolbarInit} from "./ToolbarInit.module.js";
 import {SelectionAndModelProperty,initModelProperty} from "./SelectionAndModelProperty.module.js";
-
-const {GUI} = UI;
-const {Config,Viewer3D} = GraphicsEngine;
 
 const acceptExtension = Object.freeze(
     {
@@ -65,6 +61,18 @@ function loadedGltfCompose(progress, gui, viewer3D) {
  * });
  */
 class GUIViewer{
+    
+    /**
+     * 获取配置类引用
+     * @static
+     * @returns {Config} 配置类构造函数
+     * @example
+     * const configClass = GUIViewer.Config;
+     * const config = new configClass();
+     */
+    static get Config(){
+        return Config;
+    }
     /**
      * 插件注册集
      * @static
@@ -121,7 +129,7 @@ class GUIViewer{
 
         function onProgress (progress) {
             //加载的是nivio格式的模型，无论是本地还是网络，都是通过流加载的。
-            if(progress.LoadType === 'STREAM'){
+            if(progress.loadType === 'STREAM'){
                 loadedInfoCompose(progress, gui, viewer3D);
             //加载的是glb格式，无论是本地的，还是网络的，都是通过进度加载的。
             }else{
@@ -170,7 +178,7 @@ class GUIViewer{
 
         this.PLUGINS = GUIViewer.PLUGINS;
 
-        //双向链接
+        //2.双向链接
         viewer3D.ROOT = this;
         gui.ROOT = this;
 
@@ -185,14 +193,6 @@ class GUIViewer{
         //关闭和删除FPS
         this.viewer3D.renderManager.FPS.enabled = false;
         delete this.viewer3D.renderManager._FPS;
-
-        //1.导航器初始化
-        const cubeView = CubeViewInit(viewer3D,{
-            containerDom:gui.viewCube.body,
-            fontDataUrl:`${config.Vendor_PATH}threeJs/fonts/helvetiker_regular.typeface.json`
-        });
-        extensionManager.addPlugin(this.PLUGINS.CubeView[0],cubeView,this.PLUGINS.CubeView[1]);
-
         /**
          * 构件选择与菜单的联动初始化
          * @private
@@ -204,7 +204,6 @@ class GUIViewer{
 
         //3.初始化设置
         ToolbarInit.setting(viewer3D,gui);
-
         /**
          * 工具栏事件初始化
          * @private
@@ -219,7 +218,8 @@ class GUIViewer{
          * - 模型树
          * - 模型属性
          */
-        this._toolbarEventInit = ()=>{
+        this._toolbarEventInit = (PluginPackage)=>{
+            ToolbarInit.setPluginPackage(PluginPackage);
             //1.漫游
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.WALK,(bool)=>{
                 let walk = extensionManager.getPlugin(this.PLUGINS.Walk[0],this.PLUGINS.Walk[1]);
@@ -234,7 +234,7 @@ class GUIViewer{
                 pRendering.click();
             })
 
-            //2.工具条初始化
+            //2.默认视角初始化
             gui.toolbar.addEventListener('defaultViewClick',()=>{
                 ToolbarInit.defaultView(camManager);
             });
@@ -307,6 +307,16 @@ class GUIViewer{
             });
         }
 
+        this._cubeViewInit = (PluginPackage)=>{
+            //1.导航器初始化
+            const CubeView = PluginPackage.ViewCube;
+            const cubeView = new CubeView(viewer3D,{
+                    containerDom:gui.viewCube.body,
+                    fontDataUrl:`${config.Vendor_PATH}threeJs/fonts/helvetiker_regular.typeface.json`
+                });
+            extensionManager.addPlugin(this.PLUGINS.CubeView[0],cubeView,this.PLUGINS.CubeView[1]);
+        }
+
         //添加模型加载事件。暂时不支持对多模型添加。
          gui.navbar.addEvent(gui.navbar,'loadModelClick',(event) =>{
             const input = event.input;
@@ -344,10 +354,11 @@ class GUIViewer{
      * @example
      * viewer.init();
      */
-    init(){
-        this.gui.toolbar.show();
+    init(){       
         this._selectionAndModelProperty();
-        this._toolbarEventInit();
+        this._toolbarEventInit(PluginPackage);
+        this._cubeViewInit(PluginPackage);   
+        this.gui.toolbar.show(); 
     }
 
     /**
@@ -363,23 +374,4 @@ class GUIViewer{
     }
 }
 
-/**
- * 导出GUIViewer类
- * @exports GUIViewer
- */
-
-/**
- * 导出UI模块
- * @exports UI
- */
-
-/**
- * 导出图形引擎模块
- * @exports GraphicsEngine
- */
-export {
-    GUIViewer,
-    UI,
-    GraphicsEngine
-}
-
+export default GUIViewer;

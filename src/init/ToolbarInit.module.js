@@ -1,10 +1,15 @@
-import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
+//import PluginPackage from '../../vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@2.1.0.module.js';
 import {ModelTreeAndModelProperty} from "./ModelTreeAndModelProperty.module.js";
 
+let PluginPackage;
 /**
  * 工具条按钮功能的初始化
  * **/
 class ToolbarInit {
+
+    static setPluginPackage(value){
+        PluginPackage = value;
+    }
 
     static defaultView(cameraManager) {
         cameraManager.orbitCtrl.reset(true);

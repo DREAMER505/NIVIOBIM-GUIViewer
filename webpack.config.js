@@ -14,19 +14,16 @@ module.exports = (env, argv) => {
         mode: mode,
         entry: {
             index:'./index.js',
-            local:'./lcoal.js'
+            local:'./local.js'
         },
         context: __dirname,
         output: {
             path: path.join(__dirname,'dist'),
             filename: (pathData)=>{
                 console.log(`当前打包模块-${pathData.chunk.name}`);
-                return `dist/${pathData.chunk.name}@v${version}.js`;
+                return `${pathData.chunk.name}.js`;
             },
-            clean: true,
-            library: {
-                type: 'module',
-            },
+            clean: true
         },
         // ===================== 开发服务器配置 =====================
         devServer: {
@@ -47,8 +44,7 @@ module.exports = (env, argv) => {
         },
         // ===================== 优化配置 =====================
         optimization: {
-            // 关键修改：禁用代码分割，避免生成额外chunk文件
-            splitChunks: false,
+            splitChunks:false,
             runtimeChunk: false,
             // 生产模式下的额外优化
             ...(isProduction ? {
@@ -120,12 +116,12 @@ module.exports = (env, argv) => {
                 patterns: [
                 //复制app.css
                 {
-                    from:'./src/app.css',
+                    from:'app.css',
                     to:'app.css'
                 },
                 // 复制 vendor 目录下的第三方库
                 { 
-                    from: 'vendor/NIVIOBIM-GraphicsEngine-SDK/vendor/', 
+                    from: 'vendor', 
                     to: 'vendor',
                     filter: (resourcePath) => !resourcePath.endsWith('.DS_Store')
                 },

@@ -47,7 +47,12 @@ NIVIOBIM-GUIViewer 是一个基于WebGL技术的专业BIM轻量化图形平台GU
    cd GUIViewer
    ```
 
-2. **安装依赖**
+2. **初始化子模块**
+   ```bash
+   git submodule update --init
+   ```
+
+3. **安装依赖**
    ```bash
    npm install
    ```

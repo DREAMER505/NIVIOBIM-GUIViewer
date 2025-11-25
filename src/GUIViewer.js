@@ -1,6 +1,6 @@
 /**
  * @license
- * Copyright 2010-2022 北京逆维悦动科技有限公司 Authors
+ * Copyright 2022-2025 北京逆维悦动科技有限公司 Authors
  * @see https://www.niviobim.com
  * 
  * @file NIVIOBIM GUI Viewer 模块
@@ -112,17 +112,15 @@ class GUIViewer{
      * });
      */
     static async Initializer(config,successCallback,errorCallback){
-        //
         if(!(config instanceof Config)) {
             console.error(`the first parameter of [${config}] is not a instance of NIVIOBIM's config`);
             return;
         }
-        //1.初始化UI界面，这里应该可以利用懒加载
+        //1.初始化UI界面。
         const gui =  GUI.Initializer(config.container.getAttribute('id'));
         //2.初始化引擎配置
         const engineConfig = config.clone();
         engineConfig.container = gui.graphicsEngineContainer;
-
         //3.初始化引擎
         const viewer3D = Viewer3D.Initializer(engineConfig, onProgress,errorCallback);
         //4.实例化GUI
@@ -155,7 +153,7 @@ class GUIViewer{
          * 实例名称
          * @type {string}
          */
-        this.name = 'NIVIOBIMEngine';
+        this.name = 'NIVIOBIM-GUIViewer';
         
         /**
          * 图形引擎实例

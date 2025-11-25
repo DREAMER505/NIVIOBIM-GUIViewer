@@ -8,6 +8,8 @@
 
 NIVIOBIM-GUIViewer 是一个基于WebGL技术的专业BIM轻量化图形平台GUI查看器。该平台提供高效的三维建筑信息模型可视化解决方案，支持BIM模型的快速加载、渲染和交互操作，广泛应用于建筑行业的数字化展示和协作。
 
+![NIVIOBIM轻量化图形引擎](./public/images/example.png)
+
 **版本**: 2.1.0  
 **技术栈**: ES6 + Webpack + Three.js
 

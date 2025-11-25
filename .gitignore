@@ -2,8 +2,6 @@
 /node_modules/
 /docs/
 /dist/
-/vendor/NIVIOBIM-GraphicsEngine-SDK/.git/
-/vendor/NIVIOBIM-GraphicsEngineUI-SDK/.git/
 # macOS system files
 .DS_Store
 .DS_Store?

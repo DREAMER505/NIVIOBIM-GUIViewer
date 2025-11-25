@@ -1,4 +1,4 @@
-# NIVIOBIM GUI Viewer
+# NIVIOBIM-GUIViewer
 
 ## 版权说明
 1. 本文件为[北京逆维悦动科技有限公司](https://www.niviobim.com)所有，开发的代码供大家参考使用。

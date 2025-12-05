@@ -65,7 +65,7 @@ function ModelTreeAndModelProperty(viewer3D,gui){
 
                 //4.吸附
                 if (sphere) {
-                    cameraManager.fixToSphere(sphere, true);
+                    cameraManager.fitToSphere(sphere, true);
                 }
                 //5.更新模型属性gui
                 if (selection.currentSelectedCount === 1) {

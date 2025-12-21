@@ -123,7 +123,26 @@ module.exports = (env, argv) => {
                 { 
                     from: 'vendor', 
                     to: 'vendor',
-                    filter: (resourcePath) => !resourcePath.endsWith('.DS_Store')
+                    filter: (resourcePath) => {
+                        // 排除特定文件
+                        if (resourcePath.endsWith('.gitignore') || 
+                            resourcePath.endsWith('.DS_Store')) {
+                            return false;
+                        }
+                        
+                        // 排除.git目录及其所有内容
+                        if (resourcePath.includes('.git/') || 
+                            resourcePath.includes('.git\\')) {
+                            return false;
+                        }
+                        
+                        // 排除.git文件（如果有）
+                        if (resourcePath.endsWith('.git')) {
+                            return false;
+                        }
+                        
+                        return true;
+                    },
                 },
                 // 复制 public 目录（供本地模型加载）
                 { 

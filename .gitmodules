@@ -1,6 +1,0 @@
-[submodule "vendor/NIVIOBIM-GraphicsEngine-SDK"]
-	path = vendor/NIVIOBIM-GraphicsEngine-SDK
-	url = https://gitee.com/nwydbim/NIVIOBIM-GraphicsEngine-SDK.git
-[submodule "vendor/NIVIOBIM-GraphicsEngineUI-SDK"]
-	path = vendor/NIVIOBIM-GraphicsEngineUI-SDK
-	url = https://gitee.com/nwydbim/NIVIOBIM-GraphicsEngineUI-SDK.git

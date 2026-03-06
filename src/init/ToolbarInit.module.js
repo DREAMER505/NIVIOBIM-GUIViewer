@@ -56,9 +56,21 @@ class ToolbarInit {
         });
         //配置
         gui.CARD.measure.addEventListener('apply', (event) => {
-            const {precision, unit} = event.object;
-
+            const {precision, unit , verticalConstraint , levelReference} = event.object;
+            console.log(event.object);
             updateUnitAndPrecision(unit, precision);
+
+            //设置约束功能
+            measure.constraintEnable = verticalConstraint;
+            //设置标高测量的参考面
+            switch (levelReference) {
+                case 'RELATIVE':
+                    measure.setCurrentLevelMode(Measure.LEVEL_MODE.RELATIVE);
+                    break;           
+                case 'ABSOLUTE':
+                    measure.setCurrentLevelMode(Measure.LEVEL_MODE.ABSOLUTE);
+                    break;
+            }
         });
 
         function updateUnitAndPrecision(unit, precision) {

@@ -1,6 +1,7 @@
 import {guiPropertyCreate,guiPropertyClear} from "./SelectionAndModelProperty.module.js";
 
-const {Utils} = window.NIVIOBIM_CORE_SDK;
+const {Utils,Config} = window.NIVIOBIM_CORE_SDK;
+
 //2.模型树
 /**
  * @param {Viewer3D} viewer3D
@@ -14,7 +15,7 @@ function ModelTreeAndModelProperty(viewer3D,gui){
     const models = sceneManager.dataManager.models;
     const meshMaterial = selection.selectionMeshMaterial;
     const lineMaterial = selection.selectionLineMaterial;
-    const loadType = viewer3D.config.loadType;
+    const loadType = viewer3D.config.currentLoadType;
     const model = selection.model;
 
     //2.2 GUI
@@ -65,7 +66,7 @@ function ModelTreeAndModelProperty(viewer3D,gui){
 
                 //4.吸附
                 if (sphere) {
-                    cameraManager.fixToSphere(sphere, true);
+                    cameraManager.fitToSphere(sphere, true);
                 }
                 //5.更新模型属性gui
                 if (selection.currentSelectedCount === 1) {
@@ -80,13 +81,12 @@ function ModelTreeAndModelProperty(viewer3D,gui){
             });
         }
     }
-
     if(!tree){ //不存在,初始化
         switch (loadType){
-            case 'LOCAL':
+            case Config.LoadType.Local:
                 initEvent(model.userData.modelTree);
                 break;
-            default:
+            case Config.LoadType.SaaS:
                 viewer3D.loadModelTree(model).then(modelTreeObject=>{
                     initEvent(modelTreeObject.modelTree);
                 }).catch(error=>{

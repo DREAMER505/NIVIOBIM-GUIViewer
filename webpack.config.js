@@ -4,6 +4,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const TerserPlugin = require('terser-webpack-plugin');
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin'); 
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const version = require('./package.json').version;
 
 module.exports = (env, argv) => {
       // 根据命令行参数自动确定模式
@@ -20,7 +21,7 @@ module.exports = (env, argv) => {
             path: path.join(__dirname,'dist'),
             filename: (pathData)=>{
                 console.log(`当前打包模块-${pathData.chunk.name}`);
-                return `${pathData.chunk.name}.js`;
+                return `${pathData.chunk.name}@v${version}.js`;
             },
             clean: true,
         },
@@ -85,6 +86,7 @@ module.exports = (env, argv) => {
             },
                 {
                     test: /\.html$/,
+                    exclude: [/index\.html$/, /local\.html$/],
                     use: [{
                         loader: 'html-loader',
                         options: {
@@ -103,13 +105,19 @@ module.exports = (env, argv) => {
                 template: 'index.html', 
                 filename: 'index.html',
                 inject: false,
-                minify: isProduction ? true : false
+                minify: isProduction ? true : false,
+                templateParameters: {
+                    version: version, // 将版本号传递给模板
+                },
             }),
             new HtmlWebpackPlugin({
                 template: 'local.html', 
                 filename: 'local.html',
                 inject: false,
-                minify: isProduction ? true : false
+                minify: isProduction ? true : false,
+                templateParameters: {
+                    version: version, // 将版本号传递给模板
+                },
             }),
             // 复制静态资源
             new CopyWebpackPlugin({

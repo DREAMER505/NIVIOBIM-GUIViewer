@@ -1,17 +1,13 @@
 # NIVIOBIM-GUIViewer
 
-## 版权说明
-1. 本文件为[北京逆维悦动科技有限公司](https://www.niviobim.com)所有，开发的代码供大家参考使用。
-2. NIVIOBIM-GraphicsEngine 请查看[文档](https://www.niviobim.com/docs/)
-
-## 项目概述
+## 1.项目概述
 
 NIVIOBIM-GUIViewer 是一个基于WebGL技术的专业BIM轻量化图形平台GUI查看器。该平台提供高效的三维建筑信息模型可视化解决方案，支持BIM模型的快速加载、渲染和交互操作，广泛应用于建筑行业的数字化展示和协作。
 
 ![NIVIOBIM轻量化图形引擎](./public/images/example.png)
 
-**版本**: 2.1.0  
-**技术栈**: ES6 + Webpack + Three.js
+**技术栈**: 
+ES6 + Webpack + Three.js + NIVIOBIM-GraphicsEngine-SDK + NIVIOBIM-GraphicsEngineUI-SDK
 
 ## 功能特性
 
@@ -166,7 +162,6 @@ A: 使用生产构建，启用gzip压缩，利用CDN加速
 ## 技术支持
 
 - 官方文档: [NIVIOBIM开发文档](https://www.niviobim.com/docs/)
-- 技术支持: dreamer@niviobim.com
 - 联系人:李南南
 - 联系方式:186 1220 3599
 - 官方网站: https://www.niviobim.com
@@ -174,7 +169,9 @@ A: 使用生产构建，启用gzip压缩，利用CDN加速
 
 ## 开源说明
 
-本代码为NIVIOBIM-GUIViewer图形引擎的源代码，开源供大家进行学习使用。
+ - 本项目由 北京逆维悦动科技有限公司 开源发布。
+ - 项目致力于降低企研发与用工成本，助力企业降本增效，推动 BIM 行业健康发展。
+- 为个人开发者与二次开发者提供完善的学习文档与开发资源，共建开放、高效的 BIM 技术生态。
 
 ## 许可证
 
@@ -182,5 +179,4 @@ MIT License - 详见LICENSE文件
 
 ---
 
-*最后更新: 2025年11月*
-*版本: 2.1.0*
+最后更新: 2026年3月

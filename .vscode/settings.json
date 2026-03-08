@@ -2,5 +2,8 @@
     "editor.accessibilitySupport": "off",
     "accessibility.signalOptions.volume": 0,
     "git.ignoreLimitWarning": true,
-    "liveServer.settings.port": 5501
+    "liveServer.settings.port": 5501,
+    "conventionalCommits.scopes": [
+        "measure"
+    ]
 }

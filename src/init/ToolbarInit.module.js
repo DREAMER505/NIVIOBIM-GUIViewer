@@ -21,11 +21,24 @@ class ToolbarInit {
         const model = viewer3D.selection.model;
         const Measure = PluginPackage.Measure;
         const measure = new Measure(viewer3D,{});
+        const settingUIMeasure = gui.CARD.measure.setting;
         measure.setModel(model);
         measure.addEventListener('update', () => {
             viewer3D.allRender();
         });
         measure.enabled = true;
+
+        //初始化垂直约束、标高、单位、精度参数
+        measure.constraintEnable = settingUIMeasure.currentVerticalConstraint;
+        switch (settingUIMeasure.currentLevelReference) {
+            case 'RELATIVE':
+                measure.setCurrentLevelMode(Measure.LEVEL_MODE.RELATIVE);
+                break;           
+            case 'ABSOLUTE':
+                measure.setCurrentLevelMode(Measure.LEVEL_MODE.ABSOLUTE);
+                break;
+            }
+        updateUnitAndPrecision(settingUIMeasure.currentUnit, settingUIMeasure.currentPrecision);
 
         //UI交互
         gui.CARD.measure.addEventListener('mode', (event) => {

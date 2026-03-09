@@ -221,17 +221,28 @@ class GUIViewer{
         this._toolbarEventInit = (PluginPackage)=>{
             ToolbarInit.setPluginPackage(PluginPackage);
 
-            // 同步剖切与测量状态：剖切开启且剖切框可见时，测量禁用；反之启用
-            const syncMeasureWithSection = () => {
+            // 测量开关的UI状态（bool）
+            let measureSwitchOn = false;
+            let hasSectionVisibilitySyncListener = false;
+
+            // 统一交互状态：避免 selection / measure 被多处逻辑互相覆盖
+            // 关系约束：
+            // 1) sectionBoxVisible=true  -> selection=false, measure=false
+            // 2) sectionBoxVisible=false -> measure=measureSwitchOn(UI bool)
+            //    - measure=true  -> selection=false
+            //    - measure=false -> selection=true
+            const applyInteractionState = () => {
                 const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
                 const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);
-                if (!measure) return;
-
                 const sectionBoxVisible = !!(section && section.enabled && section.boxVisible);
-                measure.enabled = !sectionBoxVisible;
-            };
+                const measureEnabled = sectionBoxVisible ? false : measureSwitchOn;
 
-            let hasSectionVisibilitySyncListener = false;
+                if (measure) {
+                    measure.enabled = measureEnabled;
+                }
+
+                viewer3D.selection.enabled = sectionBoxVisible ? false : !measureEnabled;
+            };
 
             //1.漫游
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.WALK,(bool)=>{
@@ -273,11 +284,7 @@ class GUIViewer{
                             gui.CARD.section.addEventListener('visible', () => {
                                 const currentSection = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
                                 if (!currentSection) return;
-                                const sectionBoxVisible = !!(currentSection.enabled && currentSection.boxVisible);
-                                const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);
-                                if (measure) {
-                                    measure.enabled = !sectionBoxVisible;
-                                }
+                                applyInteractionState();
                             });
                             hasSectionVisibilitySyncListener = true;
                         }
@@ -292,7 +299,7 @@ class GUIViewer{
                     viewer3D.selection.setFilter(null);
                 }
 
-                syncMeasureWithSection();
+                applyInteractionState();
             });
 
             //5.图模映射
@@ -315,17 +322,15 @@ class GUIViewer{
 
             //6.测量
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.MEASURE,(bool)=>{
+                measureSwitchOn = bool;
+
                 let measure = extensionManager.getPlugin(this.PLUGINS.Measure[0],this.PLUGINS.Measure[1]);
                 if(!measure){
                     measure = ToolbarInit.measure(viewer3D,gui);
                     extensionManager.addPlugin(this.PLUGINS.Measure[0],measure,this.PLUGINS.Measure[1]);
                 }
 
-                viewer3D.selection.enabled = !bool;
-
-                const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
-                const sectionBoxVisible = !!(section && section.enabled && section.boxVisible);
-                measure.enabled = sectionBoxVisible ? false : bool;
+                applyInteractionState();
             });
 
             //7.模型树

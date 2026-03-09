@@ -166,6 +166,8 @@ class ToolbarInit {
         guiSection.addEventListener('visible', () => {
             section.setBoxVisible(!section.boxVisible);
             viewer3D.selection.enabled = !section.boxVisible;
+            // 剖切框可见时使用盒内过滤；隐藏时恢复默认过滤，避免影响测量/选择
+            viewer3D.selection.setFilter(section.boxVisible ? section.Box.inBox : null);
         });
 
         //4.添加Slider,剖切框、planes联动事件;

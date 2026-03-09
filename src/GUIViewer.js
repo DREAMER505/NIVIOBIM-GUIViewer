@@ -220,6 +220,19 @@ class GUIViewer{
          */
         this._toolbarEventInit = (PluginPackage)=>{
             ToolbarInit.setPluginPackage(PluginPackage);
+
+            // 同步剖切与测量状态：剖切开启且剖切框可见时，测量禁用；反之启用
+            const syncMeasureWithSection = () => {
+                const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
+                const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);
+                if (!measure) return;
+
+                const sectionBoxVisible = !!(section && section.enabled && section.boxVisible);
+                measure.enabled = !sectionBoxVisible;
+            };
+
+            let hasSectionVisibilitySyncListener = false;
+
             //1.漫游
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.WALK,(bool)=>{
                 let walk = extensionManager.getPlugin(this.PLUGINS.Walk[0],this.PLUGINS.Walk[1]);
@@ -256,14 +269,30 @@ class GUIViewer{
                     if(!section){
                         const sectionInit = ToolbarInit.section(viewer3D,gui);
                         extensionManager.addPlugin(this.PLUGINS.Section[0],sectionInit,this.PLUGINS.Section[1]);
+                        if (!hasSectionVisibilitySyncListener) {
+                            gui.CARD.section.addEventListener('visible', () => {
+                                const currentSection = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
+                                if (!currentSection) return;
+                                const sectionBoxVisible = !!(currentSection.enabled && currentSection.boxVisible);
+                                const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);
+                                if (measure) {
+                                    measure.enabled = !sectionBoxVisible;
+                                }
+                            });
+                            hasSectionVisibilitySyncListener = true;
+                        }
                     }else{
                         section.setBoxVisible(bool);
                         viewer3D.selection.enabled = !section.boxVisible;
+                        viewer3D.selection.setFilter(section.boxVisible ? section.Box.inBox : null);
                     }
                 }else{
                     section.setBoxVisible(bool);
                     viewer3D.selection.enabled = !section.boxVisible;
+                    viewer3D.selection.setFilter(null);
                 }
+
+                syncMeasureWithSection();
             });
 
             //5.图模映射
@@ -293,7 +322,10 @@ class GUIViewer{
                 }
 
                 viewer3D.selection.enabled = !bool;
-                measure.enabled = bool;
+
+                const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
+                const sectionBoxVisible = !!(section && section.enabled && section.boxVisible);
+                measure.enabled = sectionBoxVisible ? false : bool;
             });
 
             //7.模型树

@@ -291,12 +291,10 @@ class GUIViewer{
                     }else{
                         section.setBoxVisible(bool);
                         viewer3D.selection.enabled = !section.boxVisible;
-                        viewer3D.selection.setFilter(section.boxVisible ? section.Box.inBox : null);
                     }
                 }else{
                     section.setBoxVisible(bool);
                     viewer3D.selection.enabled = !section.boxVisible;
-                    viewer3D.selection.setFilter(null);
                 }
 
                 applyInteractionState();

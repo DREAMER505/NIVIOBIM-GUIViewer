@@ -5,7 +5,6 @@
  * 
  * @file NIVIOBIM GUI Viewer 模块
  * @description 提供BIM模型查看器的GUI界面和功能集成
- * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
 // 使用全局变量引用外部SDK
@@ -226,11 +225,11 @@ class GUIViewer{
             let hasSectionVisibilitySyncListener = false;
 
             // 统一交互状态：避免 selection / measure 被多处逻辑互相覆盖
-            // 关系约束：
-            // 1) sectionBoxVisible=true  -> selection=false, measure=false
+            // 关系约束（剖切框可见性 / 测量 / selection / 过滤器）：
+            // 1) sectionBoxVisible=true  -> selection=false, measure=false, firstOnly=true
             // 2) sectionBoxVisible=false -> measure=measureSwitchOn(UI bool)
-            //    - measure=true  -> selection=false
-            //    - measure=false -> selection=true
+            //    - measure=true  -> selection=false, firstOnly=false（返回全部）
+            //    - measure=false -> selection=true,  firstOnly=true（只取第一个）
             const applyInteractionState = () => {
                 const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
                 const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);

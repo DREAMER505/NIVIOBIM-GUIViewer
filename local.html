@@ -36,13 +36,13 @@
     <!--引入NIVIOBIM的js库-->
     <script type="module">
         import * as NIVIOBIM_UI_SDK from './vendor/NIVIOBIM-GraphicsEngineUI-SDK/ViewerUI-SDK@v2.1.7.js';
-        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/Viewer3D@v2.1.5.module.js';
+        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/Viewer3D@v2.1.6-alpha.2.module.js';
         window.NIVIOBIM_CORE_SDK = NIVIOBIM_CORE_SDK;
         window.NIVIOBIM_UI_SDK = NIVIOBIM_UI_SDK;
         // PluginPackage不预加载，在需要时动态加载
         window.loadPluginPackage = async () => {
             if (!window.NIVIOBIM_PLUGINS) {
-                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@v2.1.5.module.js');
+                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@v2.1.6-alpha.2.module.js');
                 window.NIVIOBIM_PLUGINS = module;
             }
             return window.NIVIOBIM_PLUGINS;

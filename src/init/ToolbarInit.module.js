@@ -207,7 +207,7 @@ class ToolbarInit {
             const {status, axis, index, sign, value} = event.object;
             switch (status) {
                 case 'change':
-                    section.Box.moveTo(axis, index, sign, value);
+                    section.moveTo(axis, index, sign, value);
                     viewer3D.controllingRender();
                     break;
                 case 'slideStop':
@@ -217,7 +217,9 @@ class ToolbarInit {
         })
 
         //设置过滤器
-        viewer3D.selection.setFilter(section.Box.inBox);
+        const selectionFilter = section.selectionFilter;
+        section.setSelectionFilterFirstOnly(true);
+        viewer3D.selection.setFilter(selectionFilter);
         viewer3D.selection.enabled = false;  //射线拾取关闭
         section.enabled = true;  //剖切框开启
         return section;

@@ -241,6 +241,10 @@ class GUIViewer{
                     measure.enabled = measureEnabled;
                 }
 
+                if (section && section.selectionFilter) {
+                    section.setSelectionFilterFirstOnly(!measureEnabled);
+                }
+
                 viewer3D.selection.enabled = sectionBoxVisible ? false : !measureEnabled;
             };
 

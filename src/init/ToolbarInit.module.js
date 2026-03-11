@@ -280,6 +280,23 @@ class ToolbarInit {
         } else {
             gui.viewCube.hide();
         }
+        const VIEW_MODES = Object.freeze({
+            ORTHOGRAPHIC: 'orthographic',
+            PERSPECTIVE: 'perspective'
+        });
+        gui.viewCube.addEvent(gui.viewCube, 'viewModeChange', (event) => {
+            const {mode} = event;
+            switch (mode) {
+                case VIEW_MODES.ORTHOGRAPHIC:
+                    cManger.setOrthographicCameraToCurrent();
+                    viewer3D.allRender();
+                    break;
+                case VIEW_MODES.PERSPECTIVE:
+                    cManger.setPerspectiveCameraToCurrent();
+                    viewer3D.allRender();
+                    break;
+            }
+        })
 
         cManger.reverseRotate(configDefault.mouseConfig.mouseRight);
         selection.reverseMouseButton(configDefault.mouseConfig.mouseRight);

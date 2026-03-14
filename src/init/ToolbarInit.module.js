@@ -21,13 +21,13 @@ class ToolbarInit {
         const model = viewer3D.selection.model;
         const Measure = PluginPackage.Measure;
         const measure = new Measure(viewer3D,{});
-        const settingUIMeasure = gui.CARD.measure.setting;
         measure.setModel(model);
         measure.addEventListener('update', () => {
             viewer3D.allRender();
         });
         measure.enabled = true;
-
+        
+        const settingUIMeasure = gui.CARD.measure.setting;
         //初始化垂直约束、标高、单位、精度参数
         measure.constraintEnable = settingUIMeasure.currentVerticalConstraint;
         switch (settingUIMeasure.currentLevelReference) {
@@ -158,14 +158,27 @@ class ToolbarInit {
             interval.min.z, interval.max.z
         );
 
+        const {clippingBoxVisible,clippingLine} = guiSection.uiState;
+        //ui 驱动插件状态
+        section.setBoxVisible(clippingBoxVisible);
+        section.sliceLinesEnabled = clippingLine;
+
         guiSection.addEventListener('rest', () => {
+            //1.重置剖切框
             section.reset();
+            //2.实时更新选择的默示中心
+            const center = section.getBoundingBoxCenter();
+            viewer3D.selection.setInitViewPoint(center);
+            //3.更新选择的默认视图
+            viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
+            //4.重置相机
+            viewer3D.sceneManager.cameraManager.orbitCtrl.reset(true);
         });
         //2.添加恢复默认监听事件,UI控制Plugin
         //3.添加剖切盒显示与隐藏的监听事件，UI控制Plugin
-        guiSection.addEventListener('visible', () => {
-            section.setBoxVisible(!section.boxVisible);
-            viewer3D.selection.enabled = !section.boxVisible;
+        guiSection.addEventListener('visible', (event) => {
+            section.setBoxVisible(event.visible);
+            viewer3D.selection.enabled = !event.visible;         
         });
 
         //4.添加Slider,剖切框、planes联动事件;
@@ -195,10 +208,16 @@ class ToolbarInit {
                 case 5:
                     guiSection.setSliderZ(guiSection.sliderZ.getValue()[0], section.planes[5].constant);
                     break;
-            }
+            }            
             viewer3D.controllingRender();
         });
         section.addEventListener('dragend', () => {
+            //1.实时更新选择的默示中心
+            const center = section.getBoundingBoxCenter();
+            viewer3D.selection.setInitViewPoint(center);
+            //2.更新选择的默认视图
+            viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
+            //3.控制渲染结束
             viewer3D.controlEndRender();
         })
 
@@ -208,13 +227,27 @@ class ToolbarInit {
             switch (status) {
                 case 'change':
                     section.moveTo(axis, index, sign, value);
+                    section.updateSliceLines({ clearOnly: true });
                     viewer3D.controllingRender();
                     break;
                 case 'slideStop':
+                    //1.实时更新选择的默示中心
+                    const center = section.getBoundingBoxCenter();
+                    viewer3D.selection.setInitViewPoint(center);
+                    //2.更新选择的默认视图
+                    viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
+                    //3.更新剖切面的线段
+                    section.updateSliceLines();
+                    //4.控制渲染结束
                     viewer3D.controlEndRender();
                     break;
             }
         })
+
+        guiSection.addEventListener('clippingLine', (event) => {
+            section.sliceLinesEnabled = event.bool;
+            viewer3D.allRender();
+        });
 
         //设置过滤器
         const selectionFilter = section.selectionFilter;

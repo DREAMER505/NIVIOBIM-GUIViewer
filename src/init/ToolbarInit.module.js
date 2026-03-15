@@ -310,12 +310,6 @@ class ToolbarInit {
         const setting = gui.CARD.setting;
         const {configDefault, environmentDefault, appearanceDefault} = setting;
         //1.初始化
-        //1.config
-        if (configDefault.mouseConfig.viewCube) {
-            gui.viewCube.show();
-        } else {
-            gui.viewCube.hide();
-        }
         const VIEW_MODES = Object.freeze({
             ORTHOGRAPHIC: 'orthographic',
             PERSPECTIVE: 'perspective'
@@ -360,6 +354,7 @@ class ToolbarInit {
         });
         gui.viewCube.addEventListener('close', () => {
             setting._config._mouseSetting._viewCube.checked = false;
+            //gui.viewCube.hide();
         });
         setting.addEventListener('viewCubeChange', (event) => {
             if (event.bool) {

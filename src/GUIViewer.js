@@ -223,7 +223,7 @@ class GUIViewer{
             // 测量开关的UI状态（bool）
             let measureSwitchOn = false;
             let hasSectionVisibilitySyncListener = false;
-
+            let isFirstMeasureAndSection = false;
             // 统一交互状态：避免 selection / measure 被多处逻辑互相覆盖
             // 关系约束（剖切框可见性 / 测量 / selection / 过滤器）：
             // 1) sectionBoxVisible=true  -> selection=false, measure=false, firstOnly=true
@@ -242,6 +242,29 @@ class GUIViewer{
 
                 if (section && section.selectionFilter) {
                     section.setSelectionFilterFirstOnly(!measureEnabled);
+                }
+                //确保只绑定一次事件
+                if(section && measure && !isFirstMeasureAndSection){
+                    isFirstMeasureAndSection = true;
+                    //和measure模块联动
+                    section.addEvent(section,'sliceLineSelect', (event) => {
+                        const { point, plane, hit, pointerEvent } = event;
+                        measure.setSliceLineSelected({
+                        point,
+                        plane,
+                        hit: { ...hit, pointerEvent }
+                        });
+                    });
+                    section.addEvent(section,'sliceLineHover', (event) => {
+                        const { point, plane, hit } = event;
+                        measure.setSliceLineHover({ point, plane, hit });
+                    });
+                    section.addEvent(section,'sliceLineHoverOut', () => {
+                        measure.clearSliceLineHover();
+                    });
+                    measure.setSliceLineRaycast((raycaster, intersections) => {
+                        section.raycastSliceLine(raycaster, intersections);
+                      });
                 }
 
                 viewer3D.selection.enabled = sectionBoxVisible ? false : !measureEnabled;
@@ -301,7 +324,7 @@ class GUIViewer{
                 }
 
                 applyInteractionState();
-            });
+        });
 
             //5.图模映射
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.DRAWING_MAP_MODEL,(bool)=>{

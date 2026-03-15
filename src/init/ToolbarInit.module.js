@@ -11,6 +11,9 @@ class ToolbarInit {
     }
 
     static defaultView(cameraManager) {
+        const DEG90 = Math.PI * 0.5;//cameraManager.orbitCtrl.reset(true);
+        const DEG45 = DEG90 * 0.5;
+        cameraManager.orbitCtrl.rotateTo(DEG45,DEG45,true);
         cameraManager.orbitCtrl.reset(true);
     }
 

@@ -242,12 +242,14 @@ class GUIViewer{
 
                 if (section && section.selectionFilter) {
                     section.setSelectionFilterFirstOnly(!measureEnabled);
+                    if(measure) section.sliceLineRayEnabled = measure.enabled;                    
                 }
                 //确保只绑定一次事件
                 if(section && measure && !isFirstMeasureAndSection){
                     isFirstMeasureAndSection = true;
                     //和measure模块联动
                     section.addEvent(section,'sliceLineSelect', (event) => {
+                        if(measure.enabled == false) return;
                         const { point, plane, hit, pointerEvent } = event;
                         measure.setSliceLineSelected({
                         point,
@@ -256,13 +258,17 @@ class GUIViewer{
                         });
                     });
                     section.addEvent(section,'sliceLineHover', (event) => {
+                        if(measure.enabled == false) return;
+                        
                         const { point, plane, hit } = event;
                         measure.setSliceLineHover({ point, plane, hit });
                     });
                     section.addEvent(section,'sliceLineHoverOut', () => {
+                        if(measure.enabled == false) return;
                         measure.clearSliceLineHover();
                     });
                     measure.setSliceLineRaycast((raycaster, intersections) => {
+                        if(measure.enabled == false) return;
                         section.raycastSliceLine(raycaster, intersections);
                       });
                 }

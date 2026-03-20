@@ -165,6 +165,7 @@ class ToolbarInit {
         //ui 驱动插件状态
         section.setBoxVisible(clippingBoxVisible);
         section.sliceLinesEnabled = clippingLine;
+        section.sliceLineRayEnabled = false;
 
         guiSection.addEventListener('rest', () => {
             //1.重置剖切框

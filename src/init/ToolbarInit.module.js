@@ -10,11 +10,12 @@ class ToolbarInit {
         PluginPackage = value;
     }
 
-    static defaultView(cameraManager) {
-        const DEG90 = Math.PI * 0.5;//cameraManager.orbitCtrl.reset(true);
-        const DEG45 = DEG90 * 0.5;
-        cameraManager.orbitCtrl.rotateTo(DEG45,DEG45,true);
-        cameraManager.orbitCtrl.reset(true);
+    static defaultView(viewer3D) {
+        const sceneBoundingSphere = viewer3D.sceneManager.sceneBoundingSphere;
+        const center = sceneBoundingSphere.center;
+        viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center);
+        viewer3D.sceneManager.cameraManager.orbitCtrl.reset(false);
+        viewer3D.sceneManager.cameraManager.fitToSphere(sceneBoundingSphere,true);
     }
 
     static measure(viewer3D, gui) {
@@ -170,19 +171,19 @@ class ToolbarInit {
         guiSection.addEventListener('rest', () => {
             //1.重置剖切框
             section.reset();
-            //2.实时更新选择的默示中心
-            const center = section.getBoundingBoxCenter();
-            viewer3D.selection.setInitViewPoint(center);
-            //3.更新选择的默认视图
-            viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
-            //4.重置相机
-            viewer3D.sceneManager.cameraManager.orbitCtrl.reset(true);
+            //2.更新场景包围盒
+            viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+            viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox());
         });
         //2.添加恢复默认监听事件,UI控制Plugin
         //3.添加剖切盒显示与隐藏的监听事件，UI控制Plugin
         guiSection.addEventListener('visible', (event) => {
             section.setBoxVisible(event.visible);
-            viewer3D.selection.enabled = !event.visible;         
+            viewer3D.selection.enabled = !event.visible;
+            //更新selction的默认点
+            const center = section.getBoundingBoxCenter();
+            viewer3D.selection.setInitViewPoint(center);
+            viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
         });
 
         //4.添加Slider,剖切框、planes联动事件;
@@ -216,15 +217,16 @@ class ToolbarInit {
             viewer3D.controllingRender();
         });
         section.addEventListener('dragend', () => {
-            //1.实时更新选择的默示中心
-            const center = section.getBoundingBoxCenter();
-            viewer3D.selection.setInitViewPoint(center);
-            //2.更新选择的默认视图
-            viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
+            //剖切结束后，视点要以剖切盒的中心点为基准。
+            //1.更新场景包围盒
+            viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+            viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox()); 
+            //2.实时更新中心
+            const center = viewer3D.sceneManager.sceneBoundingSphere.center;
+            viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
             //3.控制渲染结束
             viewer3D.controlEndRender();
-        })
-
+        });
         //4.2 剖切条影响剖切盒
         guiSection.addEventListener('slider', (event) => {
             const {status, axis, index, sign, value} = event.object;
@@ -235,11 +237,12 @@ class ToolbarInit {
                     viewer3D.controllingRender();
                     break;
                 case 'slideStop':
-                    //1.实时更新选择的默示中心
-                    const center = section.getBoundingBoxCenter();
-                    viewer3D.selection.setInitViewPoint(center);
-                    //2.更新选择的默认视图
-                    viewer3D.sceneManager.cameraManager.orbitCtrl.saveState();
+                    //1.更新场景包围盒
+                    viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+                    viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox()); 
+                    //2.实时更新中心
+                    const center = viewer3D.sceneManager.sceneBoundingSphere.center;
+                    viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
                     //3.更新剖切面的线段
                     section.updateSliceLines();
                     //4.控制渲染结束

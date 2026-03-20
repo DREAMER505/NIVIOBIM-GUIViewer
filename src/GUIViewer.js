@@ -292,7 +292,7 @@ class GUIViewer{
 
             //2.默认视角初始化
             gui.toolbar.addEventListener('defaultViewClick',()=>{
-                ToolbarInit.defaultView(camManager);
+                ToolbarInit.defaultView(viewer3D);
             });
 
             //3.虚拟场景初始化

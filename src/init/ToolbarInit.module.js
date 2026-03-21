@@ -10,8 +10,12 @@ class ToolbarInit {
         PluginPackage = value;
     }
 
-    static defaultView(cameraManager) {
-        cameraManager.orbitCtrl.reset(true);
+    static defaultView(viewer3D) {
+        const sceneBoundingSphere = viewer3D.sceneManager.sceneBoundingSphere;
+        const center = sceneBoundingSphere.center;
+        viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center);
+        viewer3D.sceneManager.cameraManager.orbitCtrl.reset(false);
+        viewer3D.sceneManager.cameraManager.fitToSphere(sceneBoundingSphere,true);
     }
 
     static measure(viewer3D, gui) {
@@ -21,13 +25,13 @@ class ToolbarInit {
         const model = viewer3D.selection.model;
         const Measure = PluginPackage.Measure;
         const measure = new Measure(viewer3D,{});
-        const settingUIMeasure = gui.CARD.measure.setting;
         measure.setModel(model);
         measure.addEventListener('update', () => {
             viewer3D.allRender();
         });
         measure.enabled = true;
-
+        
+        const settingUIMeasure = gui.CARD.measure.setting;
         //初始化垂直约束、标高、单位、精度参数
         measure.constraintEnable = settingUIMeasure.currentVerticalConstraint;
         switch (settingUIMeasure.currentLevelReference) {
@@ -158,14 +162,28 @@ class ToolbarInit {
             interval.min.z, interval.max.z
         );
 
+        const {clippingBoxVisible,clippingLine} = guiSection.uiState;
+        //ui 驱动插件状态
+        section.setBoxVisible(clippingBoxVisible);
+        section.sliceLinesEnabled = clippingLine;
+        section.sliceLineRayEnabled = false;
+
         guiSection.addEventListener('rest', () => {
+            //1.重置剖切框
             section.reset();
+            //2.更新场景包围盒
+            viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+            viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox());
         });
         //2.添加恢复默认监听事件,UI控制Plugin
         //3.添加剖切盒显示与隐藏的监听事件，UI控制Plugin
-        guiSection.addEventListener('visible', () => {
-            section.setBoxVisible(!section.boxVisible);
-            viewer3D.selection.enabled = !section.boxVisible;
+        guiSection.addEventListener('visible', (event) => {
+            section.setBoxVisible(event.visible);
+            viewer3D.selection.enabled = !event.visible;
+            //更新selction的默认点
+            const center = section.getBoundingBoxCenter();
+            viewer3D.selection.setInitViewPoint(center);
+            viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
         });
 
         //4.添加Slider,剖切框、planes联动事件;
@@ -195,29 +213,53 @@ class ToolbarInit {
                 case 5:
                     guiSection.setSliderZ(guiSection.sliderZ.getValue()[0], section.planes[5].constant);
                     break;
-            }
+            }            
             viewer3D.controllingRender();
         });
         section.addEventListener('dragend', () => {
+            //剖切结束后，视点要以剖切盒的中心点为基准。
+            //1.更新场景包围盒
+            viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+            viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox()); 
+            //2.实时更新中心
+            const center = viewer3D.sceneManager.sceneBoundingSphere.center;
+            viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
+            //3.控制渲染结束
             viewer3D.controlEndRender();
-        })
-
+        });
         //4.2 剖切条影响剖切盒
         guiSection.addEventListener('slider', (event) => {
             const {status, axis, index, sign, value} = event.object;
             switch (status) {
                 case 'change':
-                    section.Box.moveTo(axis, index, sign, value);
+                    section.moveTo(axis, index, sign, value);
+                    section.updateSliceLines({ clearOnly: true });
                     viewer3D.controllingRender();
                     break;
                 case 'slideStop':
+                    //1.更新场景包围盒
+                    viewer3D.sceneManager.sceneBoundingSphere.copy(section.getBoundingSphere());
+                    viewer3D.sceneManager.sceneBoundingBox.copy(section.getBoundingBox()); 
+                    //2.实时更新中心
+                    const center = viewer3D.sceneManager.sceneBoundingSphere.center;
+                    viewer3D.sceneManager.cameraManager.setOrbitCtrlPoint(center); 
+                    //3.更新剖切面的线段
+                    section.updateSliceLines();
+                    //4.控制渲染结束
                     viewer3D.controlEndRender();
                     break;
             }
         })
 
+        guiSection.addEventListener('clippingLine', (event) => {
+            section.sliceLinesEnabled = event.bool;
+            viewer3D.allRender();
+        });
+
         //设置过滤器
-        viewer3D.selection.setFilter(section.Box.inBox);
+        const selectionFilter = section.selectionFilter;
+        section.setSelectionFilterFirstOnly(true);
+        viewer3D.selection.setFilter(selectionFilter);
         viewer3D.selection.enabled = false;  //射线拾取关闭
         section.enabled = true;  //剖切框开启
         return section;
@@ -272,12 +314,23 @@ class ToolbarInit {
         const setting = gui.CARD.setting;
         const {configDefault, environmentDefault, appearanceDefault} = setting;
         //1.初始化
-        //1.config
-        if (configDefault.mouseConfig.viewCube) {
-            gui.viewCube.show();
-        } else {
-            gui.viewCube.hide();
-        }
+        const VIEW_MODES = Object.freeze({
+            ORTHOGRAPHIC: 'orthographic',
+            PERSPECTIVE: 'perspective'
+        });
+        gui.viewCube.addEvent(gui.viewCube, 'viewModeChange', (event) => {
+            const {mode} = event;
+            switch (mode) {
+                case VIEW_MODES.ORTHOGRAPHIC:
+                    cManger.setOrthographicCameraToCurrent();
+                    viewer3D.allRender();
+                    break;
+                case VIEW_MODES.PERSPECTIVE:
+                    cManger.setPerspectiveCameraToCurrent();
+                    viewer3D.allRender();
+                    break;
+            }
+        })
 
         cManger.reverseRotate(configDefault.mouseConfig.mouseRight);
         selection.reverseMouseButton(configDefault.mouseConfig.mouseRight);
@@ -305,6 +358,7 @@ class ToolbarInit {
         });
         gui.viewCube.addEventListener('close', () => {
             setting._config._mouseSetting._viewCube.checked = false;
+            //gui.viewCube.hide();
         });
         setting.addEventListener('viewCubeChange', (event) => {
             if (event.bool) {

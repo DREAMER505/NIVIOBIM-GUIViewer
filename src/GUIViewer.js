@@ -5,7 +5,6 @@
  * 
  * @file NIVIOBIM GUI Viewer 模块
  * @description 提供BIM模型查看器的GUI界面和功能集成
- * @version 2.1.0
  * @author NIVIOBIM Team
  * **/
 // 使用全局变量引用外部SDK
@@ -220,6 +219,63 @@ class GUIViewer{
          */
         this._toolbarEventInit = (PluginPackage)=>{
             ToolbarInit.setPluginPackage(PluginPackage);
+
+            // 测量开关的UI状态（bool）
+            let measureSwitchOn = false;
+            let hasSectionVisibilitySyncListener = false;
+            let isFirstMeasureAndSection = false;
+            // 统一交互状态：避免 selection / measure 被多处逻辑互相覆盖
+            // 关系约束（剖切框可见性 / 测量 / selection / 过滤器）：
+            // 1) sectionBoxVisible=true  -> selection=false, measure=false, firstOnly=true
+            // 2) sectionBoxVisible=false -> measure=measureSwitchOn(UI bool)
+            //    - measure=true  -> selection=false, firstOnly=false（返回全部）
+            //    - measure=false -> selection=true,  firstOnly=true（只取第一个）
+            const applyInteractionState = () => {
+                const section = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
+                const measure = extensionManager.getPlugin(this.PLUGINS.Measure[0], this.PLUGINS.Measure[1]);
+                const sectionBoxVisible = !!(section && section.enabled && section.boxVisible);
+                const measureEnabled = sectionBoxVisible ? false : measureSwitchOn;
+
+                if (measure) {
+                    measure.enabled = measureEnabled;
+                }
+
+                if (section && section.selectionFilter) {
+                    section.setSelectionFilterFirstOnly(!measureEnabled);
+                    if(measure) section.sliceLineRayEnabled = measure.enabled;                    
+                }
+                //确保只绑定一次事件
+                if(section && measure && !isFirstMeasureAndSection){
+                    isFirstMeasureAndSection = true;
+                    //和measure模块联动
+                    section.addEvent(section,'sliceLineSelect', (event) => {
+                        if(measure.enabled == false) return;
+                        const { point, plane, hit, pointerEvent } = event;
+                        measure.setSliceLineSelected({
+                        point,
+                        plane,
+                        hit: { ...hit, pointerEvent }
+                        });
+                    });
+                    section.addEvent(section,'sliceLineHover', (event) => {
+                        if(measure.enabled == false) return;
+                        
+                        const { point, plane, hit } = event;
+                        measure.setSliceLineHover({ point, plane, hit });
+                    });
+                    section.addEvent(section,'sliceLineHoverOut', () => {
+                        if(measure.enabled == false) return;
+                        measure.clearSliceLineHover();
+                    });
+                    measure.setSliceLineRaycast((raycaster, intersections) => {
+                        if(measure.enabled == false) return;
+                        section.raycastSliceLine(raycaster, intersections);
+                      });
+                }
+
+                viewer3D.selection.enabled = sectionBoxVisible ? false : !measureEnabled;
+            };
+
             //1.漫游
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.WALK,(bool)=>{
                 let walk = extensionManager.getPlugin(this.PLUGINS.Walk[0],this.PLUGINS.Walk[1]);
@@ -236,7 +292,7 @@ class GUIViewer{
 
             //2.默认视角初始化
             gui.toolbar.addEventListener('defaultViewClick',()=>{
-                ToolbarInit.defaultView(camManager);
+                ToolbarInit.defaultView(viewer3D);
             });
 
             //3.虚拟场景初始化
@@ -256,6 +312,14 @@ class GUIViewer{
                     if(!section){
                         const sectionInit = ToolbarInit.section(viewer3D,gui);
                         extensionManager.addPlugin(this.PLUGINS.Section[0],sectionInit,this.PLUGINS.Section[1]);
+                        if (!hasSectionVisibilitySyncListener) {
+                            gui.CARD.section.addEventListener('visible', () => {
+                                const currentSection = extensionManager.getPlugin(this.PLUGINS.Section[0], this.PLUGINS.Section[1]);
+                                if (!currentSection) return;
+                                applyInteractionState();
+                            });
+                            hasSectionVisibilitySyncListener = true;
+                        }
                     }else{
                         section.setBoxVisible(bool);
                         viewer3D.selection.enabled = !section.boxVisible;
@@ -264,7 +328,9 @@ class GUIViewer{
                     section.setBoxVisible(bool);
                     viewer3D.selection.enabled = !section.boxVisible;
                 }
-            });
+
+                applyInteractionState();
+        });
 
             //5.图模映射
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.DRAWING_MAP_MODEL,(bool)=>{
@@ -286,14 +352,15 @@ class GUIViewer{
 
             //6.测量
             gui.toolbar.addSwitchEvent(gui.toolbar.BUTTONS.MEASURE,(bool)=>{
+                measureSwitchOn = bool;
+
                 let measure = extensionManager.getPlugin(this.PLUGINS.Measure[0],this.PLUGINS.Measure[1]);
                 if(!measure){
                     measure = ToolbarInit.measure(viewer3D,gui);
                     extensionManager.addPlugin(this.PLUGINS.Measure[0],measure,this.PLUGINS.Measure[1]);
                 }
 
-                viewer3D.selection.enabled = !bool;
-                measure.enabled = bool;
+                applyInteractionState();
             });
 
             //7.模型树

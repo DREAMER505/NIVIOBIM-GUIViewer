@@ -1,6 +1,6 @@
 {
   "name": "NIVIOBIM-GUIViewer",
-  "version": "2.2.0-rc1",
+  "version": "2.2.0-rc3",
   "description": "NIVIOBIM轻量化图形引擎是北京逆维悦动科技有限公司开发的一款专业BIM轻量化图形平台。该平台基于WebGL技术，提供高效的三维建筑信息模型可视化解决方案，支持BIM模型的快速加载、渲染和交互操作，广泛应用于建筑行业的数字化展示和协作。",
   "main": "index.js",
   "scripts": {

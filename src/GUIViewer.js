@@ -183,12 +183,6 @@ class GUIViewer{
 
         const extensionManager  = viewer3D.extensionManager;
 
-        const sceneManager = this.viewer3D.sceneManager;
-        const camManager = sceneManager.cameraManager;
-        const renderManager = viewer3D.renderManager;
-
-        //开启sRGB编码
-        renderManager.glRender.outputEncoding = THREE.sRGBEncoding
         //关闭和删除FPS
         this.viewer3D.renderManager.FPS.enabled = false;
         delete this.viewer3D.renderManager._FPS;

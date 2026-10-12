@@ -345,7 +345,7 @@ class ToolbarInit {
         selection.enableHover = appearanceDefault._mouseMover;
         rManger.progressEnabled = appearanceDefault._progressiveRendering;
         //3.env
-        rManger.glRender.setClearColor(environmentDefault._color, 1.0);//设置背景颜色
+        rManger.glRender.setClearColor(setting.viewportBackgroundColor, 1.0);//设置当前有效的渲染背景色
         lManger.intensity = environmentDefault._lightIntensity.value; //光照强度
         //2.添加监听
         //2.1 config
@@ -388,8 +388,8 @@ class ToolbarInit {
             rManger.progressEnabled = event.bool;
         })
         //2.3 evn
-        setting.addEventListener('color', (event) => {
-            rManger.glRender.setClearColor(event.color, 1.0);//设置背景颜色
+        setting.addEventListener('viewportBackgroundChange', (event) => {
+            rManger.glRender.setClearColor(event.color, 1.0);//设置渲染背景颜色
             viewer3D.allRender();
         });
         //曝光强度

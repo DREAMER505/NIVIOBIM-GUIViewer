@@ -8,7 +8,7 @@
  * @author NIVIOBIM Team
  * **/
 // 使用全局变量引用外部SDK
-const { GUI, CORE } = window.NIVIOBIM_UI_SDK;
+const { GUI } = window.NIVIOBIM_UI_SDK;
 const { Config, Viewer3D } = window.NIVIOBIM_CORE_SDK;
 import {ToolbarInit} from "./init/ToolbarInit.module.js";
 import {SelectionAndModelProperty,initModelProperty} from "./init/SelectionAndModelProperty.module.js";
@@ -27,18 +27,30 @@ function getFileNameWithoutExtension(filename) {
     return filename.replace(/\.[^/.]+$/, "");
 }
 function loadedInfoCompose(progress, gui, viewer3D) {
+    // 标题栏文字：流式加载取配置的 name
+    if (viewer3D && viewer3D.config) {
+        if (viewer3D.config.currentLoadType === 'Local') {
+            if (progress && progress.name) {
+                gui.navbar.projectName = getFileNameWithoutExtension(progress.name);
+            }
+        } else {
+            gui.navbar.projectName = viewer3D.config.modelName;
+        }
+    }
     if (progress.status === 'close') {
         gui.ROOT.init();
         setTimeout(gui.progress.hide, 500);
     } else {
         gui.progress.show();
-        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
         gui.progress.value = parseInt(progress.loaded / progress.total * 100);
     }
 }
 function loadedGltfCompose(progress, gui, viewer3D) {
+    // 标题栏文字：本地 glb 加载取文件名（已由加载入口写入 config.modelName）
+    if (viewer3D && viewer3D.config && viewer3D.config.modelName) {
+        gui.navbar.projectName = viewer3D.config.modelName;
+    }
     if (progress.status === 'loading') {
-        gui.navbar.projectName = viewer3D.sceneManager.models[0].name;
         gui.progress.show();
         gui.progress.value = progress.value;
     } else if (progress.status === 'disposing') {
@@ -117,6 +129,9 @@ class GUIViewer{
         }
         //1.初始化UI界面。
         const gui =  GUI.Initializer(config.container.getAttribute('id'));
+        if (config.currentLoadType !== 'Local' && config.modelName) {
+            gui.navbar.projectName = config.modelName;
+        }
         //2.初始化引擎配置
         const engineConfig = config.clone();
         engineConfig.container = gui.graphicsEngineContainer;
@@ -171,6 +186,20 @@ class GUIViewer{
          * @type {Config}
          */
         this.config = config;
+
+        // 本地拖拽加载时，标题栏取文件名
+        viewer3D.renderManager.addEvent(viewer3D.renderManager, 'drag', (event) => {
+            const files = event.files;
+            if (!files) return;
+            for (let file of files) {
+                const extension = getFileExtension(file.name);
+                if (extension === acceptExtension.glb || extension === acceptExtension.nivio) {
+                    const displayName = getFileNameWithoutExtension(file.name);
+                    viewer3D.config.modelName = displayName;
+                    gui.navbar.projectName = displayName;
+                }
+            }
+        });
 
         //1.隐藏功能按钮，待加载完毕后再显示
         gui.toolbar.hide();
@@ -385,6 +414,9 @@ class GUIViewer{
                 const files = event.target.files;
                 for(let file of files){
                     const extension = getFileExtension(file.name);
+                    const displayName = getFileNameWithoutExtension(file.name);
+                    viewer3D.config.modelName = displayName;
+                    gui.navbar.projectName = displayName;
                     switch (extension) {
                         case acceptExtension.glb:
                             viewer3D.loadLocalGlb(

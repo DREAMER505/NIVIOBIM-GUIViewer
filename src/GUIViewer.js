@@ -26,39 +26,111 @@ function getFileExtension(filename) {
 function getFileNameWithoutExtension(filename) {
     return filename.replace(/\.[^/.]+$/, "");
 }
-function loadedInfoCompose(progress, gui, viewer3D) {
-    // 标题栏文字：流式加载取配置的 name
-    if (viewer3D && viewer3D.config) {
-        if (viewer3D.config.currentLoadType === 'Local') {
-            if (progress && progress.name) {
-                gui.navbar.projectName = getFileNameWithoutExtension(progress.name);
+class ModelLoadingFeedback {
+    constructor(gui) {
+        this.gui = gui;
+        this.activeTask = null;
+        this.sequence = 0;
+    }
+
+    attach(viewer3D) {
+        viewer3D.renderManager.addEventListener('glRenderEnd', () => {
+            const task = this.activeTask;
+            if (!task || !task.awaitingFirstFrame) return;
+            task.awaitingFirstFrame = false;
+            task.modelFrameRendered = true;
+            this.gui.progress.finishPreparation(task.uiToken);
+        });
+    }
+
+    begin(modelName = '') {
+        this.gui.progress.hide();
+        const message = modelName ? `正在读取「${modelName}」…` : '正在读取模型数据…';
+        const task = {
+            id: ++this.sequence,
+            uiToken: this.gui.progress.startPreparation(message),
+            awaitingFirstFrame: false,
+            modelFrameRendered: false
+        };
+        this.activeTask = task;
+        return task;
+    }
+
+    isActive(task) {
+        return Boolean(task && task === this.activeTask);
+    }
+
+    streamProgress(progress, task) {
+        if (!this.isActive(task) || !progress) return;
+        const loaded = Number(progress.loaded);
+        const total = Number(progress.total);
+        const percentage = Number.isFinite(loaded) && Number.isFinite(total) && total > 0
+            ? Math.max(0, Math.min(100, loaded / total * 100))
+            : null;
+
+        if (progress.status === 'close') {
+            this.gui.ROOT.init();
+            if (!task.modelFrameRendered) {
+                this.gui.progress.waitForFirstRender(task.uiToken);
+                task.awaitingFirstFrame = true;
             }
+            window.setTimeout(() => {
+                if (this.isActive(task)) this.gui.progress.hide();
+            }, 500);
+            return;
+        }
+
+        if (progress.status === 'end') {
+            if (!task.modelFrameRendered) {
+                this.gui.progress.updatePreparation('正在准备视图并渲染模型…', null, task.uiToken);
+                task.awaitingFirstFrame = true;
+            }
+        } else if (!task.modelFrameRendered && progress.status === 'init') {
+            this.gui.progress.updatePreparation('正在读取模型索引…', null, task.uiToken);
+        } else if (!task.modelFrameRendered) {
+            this.gui.progress.updatePreparation('正在加载模型数据…', percentage, task.uiToken);
+        }
+
+        this.gui.progress.show();
+        if (percentage !== null) this.gui.progress.value = percentage;
+    }
+
+    gltfProgress(progress, task) {
+        if (!this.isActive(task) || !progress) return;
+        if (progress.status === 'loading') {
+            this.gui.progress.show();
+            this.gui.progress.value = Number(progress.value) || 0;
+            this.gui.progress.updatePreparation('正在读取模型文件…', Number(progress.value), task.uiToken);
+        } else if (progress.status === 'disposing') {
+            this.gui.progress.hide();
+            this.gui.progress.updatePreparation('正在解析模型并准备场景…', null, task.uiToken);
         } else {
-            gui.navbar.projectName = viewer3D.config.modelName;
+            this.gui.ROOT.init();
+            this.gui.progress.hide();
+            this.gui.progress.waitForFirstRender(task.uiToken);
+            task.awaitingFirstFrame = true;
         }
     }
-    if (progress.status === 'close') {
-        gui.ROOT.init();
-        setTimeout(gui.progress.hide, 500);
-    } else {
-        gui.progress.show();
-        gui.progress.value = parseInt(progress.loaded / progress.total * 100);
+
+    fail(task) {
+        if (!this.isActive(task)) return;
+        this.gui.progress.hide();
+        this.gui.progress.failPreparation('模型加载失败，请检查文件或网络后重试。', task.uiToken);
+        task.awaitingFirstFrame = false;
     }
 }
-function loadedGltfCompose(progress, gui, viewer3D) {
-    // 标题栏文字：本地 glb 加载取文件名（已由加载入口写入 config.modelName）
-    if (viewer3D && viewer3D.config && viewer3D.config.modelName) {
+
+function updateProjectNameFromStream(progress, gui, viewer3D) {
+    if (!viewer3D?.config) return;
+    if (viewer3D.config.currentLoadType === 'Local') {
+        if (progress?.name) gui.navbar.projectName = getFileNameWithoutExtension(progress.name);
+    } else {
         gui.navbar.projectName = viewer3D.config.modelName;
     }
-    if (progress.status === 'loading') {
-        gui.progress.show();
-        gui.progress.value = progress.value;
-    } else if (progress.status === 'disposing') {
-        gui.progress.setValue = 99;
-    } else {
-        gui.ROOT.init();
-        gui.progress.hide();
-    }
+}
+
+function updateProjectNameFromGltf(viewer3D, gui) {
+    if (viewer3D?.config?.modelName) gui.navbar.projectName = viewer3D.config.modelName;
 }
 /**
  * NIVIOBIM GUI Viewer 类
@@ -135,20 +207,33 @@ class GUIViewer{
         //2.初始化引擎配置
         const engineConfig = config.clone();
         engineConfig.container = gui.graphicsEngineContainer;
-        //3.初始化引擎
-        const viewer3D = Viewer3D.Initializer(engineConfig, onProgress,errorCallback);
+        //3.统一管理模型读取、解析和首次有效渲染提示。
+        const loadingFeedback = new ModelLoadingFeedback(gui);
+        let initialTask = config.currentLoadType === 'Local'
+            ? null
+            : loadingFeedback.begin(config.modelName || '');
+        const viewer3D = Viewer3D.Initializer(engineConfig, onProgress, handleLoadError);
+        loadingFeedback.attach(viewer3D);
         //4.实例化GUI
-        const guiViewer = new GUIViewer(viewer3D,gui,config);
+        const guiViewer = new GUIViewer(viewer3D,gui,config,loadingFeedback);
         if(successCallback instanceof Function) successCallback(guiViewer);
 
         function onProgress (progress) {
-            //加载的是nivio格式的模型，无论是本地还是网络，都是通过流加载的。
+            if (!initialTask) initialTask = loadingFeedback.activeTask || loadingFeedback.begin(progress?.name || config.modelName || '');
+            if (!loadingFeedback.isActive(initialTask)) return;
             if(progress.loadType === 'STREAM'){
-                loadedInfoCompose(progress, gui, viewer3D);
-            //加载的是glb格式，无论是本地的，还是网络的，都是通过进度加载的。
+                updateProjectNameFromStream(progress, gui, viewer3D);
+                loadingFeedback.streamProgress(progress, initialTask);
             }else{
-                loadedGltfCompose(progress, gui, viewer3D);
+                updateProjectNameFromGltf(viewer3D, gui);
+                loadingFeedback.gltfProgress(progress, initialTask);
             }
+        }
+
+        function handleLoadError(error) {
+            loadingFeedback.fail(initialTask || loadingFeedback.activeTask);
+            if (errorCallback instanceof Function) errorCallback(error);
+            else console.error('模型加载失败:', error);
         }
     }
 
@@ -162,7 +247,7 @@ class GUIViewer{
      * @example
      * const viewer = new GUIViewer(viewer3D, gui, config);
      */
-    constructor(viewer3D,gui,config) {
+    constructor(viewer3D,gui,config,loadingFeedback) {
         /**
          * 实例名称
          * @type {string}
@@ -186,6 +271,7 @@ class GUIViewer{
          * @type {Config}
          */
         this.config = config;
+        this._loadingFeedback = loadingFeedback;
 
         // 本地拖拽加载时，标题栏取文件名
         viewer3D.renderManager.addEvent(viewer3D.renderManager, 'drag', (event) => {
@@ -197,6 +283,8 @@ class GUIViewer{
                     const displayName = getFileNameWithoutExtension(file.name);
                     viewer3D.config.modelName = displayName;
                     gui.navbar.projectName = displayName;
+                    this._loadingFeedback.begin(displayName);
+                    break;
                 }
             }
         });
@@ -417,22 +505,40 @@ class GUIViewer{
                     const displayName = getFileNameWithoutExtension(file.name);
                     viewer3D.config.modelName = displayName;
                     gui.navbar.projectName = displayName;
+                    const loadingTask = this._loadingFeedback.begin(displayName);
                     switch (extension) {
                         case acceptExtension.glb:
                             viewer3D.loadLocalGlb(
                                 file,
                                 ()=>{},
-                                (progress)=>{loadedGltfCompose(progress, gui, viewer3D);},
-                                (error) => console.error('加载失败:', error)
+                                (progress)=>{
+                                    if (!this._loadingFeedback.isActive(loadingTask)) return;
+                                    updateProjectNameFromGltf(viewer3D, gui);
+                                    this._loadingFeedback.gltfProgress(progress, loadingTask);
+                                },
+                                (error) => {
+                                    this._loadingFeedback.fail(loadingTask);
+                                    console.error('加载失败:', error);
+                                }
                             );
                             break;                    
                         case acceptExtension.nivio:
                             viewer3D.loadLocalModel(
-                            file,
-                            ()=>{},
-                            (progress)=>{loadedInfoCompose(progress,gui,viewer3D);},
-                            (error) => console.error('加载失败:', error)
+                                file,
+                                ()=>{},
+                                (progress)=>{
+                                    if (!this._loadingFeedback.isActive(loadingTask)) return;
+                                    updateProjectNameFromStream(progress, gui, viewer3D);
+                                    this._loadingFeedback.streamProgress(progress, loadingTask);
+                                },
+                                (error) => {
+                                    this._loadingFeedback.fail(loadingTask);
+                                    console.error('加载失败:', error);
+                                }
                             );
+                            break;
+                        default:
+                            this._loadingFeedback.fail(loadingTask);
                             break;
                     }
                 }

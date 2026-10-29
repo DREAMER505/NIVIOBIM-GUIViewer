@@ -120,18 +120,6 @@ class ModelLoadingFeedback {
     }
 }
 
-function updateProjectNameFromStream(progress, gui, viewer3D) {
-    if (!viewer3D?.config) return;
-    if (viewer3D.config.currentLoadType === 'Local') {
-        if (progress?.name) gui.navbar.projectName = getFileNameWithoutExtension(progress.name);
-    } else {
-        gui.navbar.projectName = viewer3D.config.modelName;
-    }
-}
-
-function updateProjectNameFromGltf(viewer3D, gui) {
-    if (viewer3D?.config?.modelName) gui.navbar.projectName = viewer3D.config.modelName;
-}
 /**
  * NIVIOBIM GUI Viewer 类
  * @class GUIViewer
@@ -222,10 +210,8 @@ class GUIViewer{
             if (!initialTask) initialTask = loadingFeedback.activeTask || loadingFeedback.begin(progress?.name || config.modelName || '');
             if (!loadingFeedback.isActive(initialTask)) return;
             if(progress.loadType === 'STREAM'){
-                updateProjectNameFromStream(progress, gui, viewer3D);
                 loadingFeedback.streamProgress(progress, initialTask);
             }else{
-                updateProjectNameFromGltf(viewer3D, gui);
                 loadingFeedback.gltfProgress(progress, initialTask);
             }
         }
@@ -513,7 +499,6 @@ class GUIViewer{
                                 ()=>{},
                                 (progress)=>{
                                     if (!this._loadingFeedback.isActive(loadingTask)) return;
-                                    updateProjectNameFromGltf(viewer3D, gui);
                                     this._loadingFeedback.gltfProgress(progress, loadingTask);
                                 },
                                 (error) => {
@@ -528,7 +513,6 @@ class GUIViewer{
                                 ()=>{},
                                 (progress)=>{
                                     if (!this._loadingFeedback.isActive(loadingTask)) return;
-                                    updateProjectNameFromStream(progress, gui, viewer3D);
                                     this._loadingFeedback.streamProgress(progress, loadingTask);
                                 },
                                 (error) => {

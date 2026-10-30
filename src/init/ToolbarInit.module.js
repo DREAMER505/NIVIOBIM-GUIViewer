@@ -265,10 +265,10 @@ class ToolbarInit {
         return section;
     }
 
-    static skybox(viewer3D) {
+    static skybox(viewer3D, parameters = {}) {
         // Use the procedural sky by default; cubemap mode remains available
         // to callers that explicitly configure six skybox URLs.
-        const skyBox = new PluginPackage.SkyBox(viewer3D,{ skyMode: 'procedural' });
+        const skyBox = new PluginPackage.SkyBox(viewer3D,{ skyMode: 'procedural', ...parameters });
         skyBox.addEventListener('render',()=>{
             viewer3D.allRender();
         })

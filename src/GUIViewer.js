@@ -393,9 +393,16 @@ class GUIViewer{
             });
 
             //3.虚拟场景初始化
-            gui.toolbar.activeToggle(gui.toolbar.BUTTONS.VIRTUAL_SCENE,(bool)=>{
-                if(bool === true){
-                    const skybox = ToolbarInit.skybox(viewer3D);
+            gui.CARD.virtualScene.addEventListener('parametersChange', (event) => {
+                const skybox = extensionManager.getPlugin(this.PLUGINS.VRScene[0], this.PLUGINS.VRScene[1]);
+                if (skybox) skybox.setParameters(event.parameters);
+            });
+            gui.toolbar.addEventListener('click',(event)=>{
+                const { target, active } = event.object;
+                if(target !== gui.toolbar.BUTTONS.VIRTUAL_SCENE) return;
+
+                if(active === true){
+                    const skybox = ToolbarInit.skybox(viewer3D, gui.CARD.virtualScene.parameters);
                     extensionManager.addPlugin(this.PLUGINS.VRScene[0],skybox,this.PLUGINS.VRScene[1]);
                 }else{
                     extensionManager.removePlugin(this.PLUGINS.VRScene[0],this.PLUGINS.VRScene[1]);

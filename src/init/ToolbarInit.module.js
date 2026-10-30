@@ -346,6 +346,7 @@ class ToolbarInit {
         //3.env
         rManger.glRender.setClearColor(setting.viewportBackgroundColor, 1.0);//设置当前有效的渲染背景色
         lManger.intensity = environmentDefault._lightIntensity.value; //光照强度
+        rManger.setToneMappingExposure(environmentDefault._toneMappingExposure.value); //使用UI默认曝光
         //2.添加监听
         //2.1 config
         setting.addEventListener('reverseRotate', (event) => {
@@ -393,6 +394,10 @@ class ToolbarInit {
         });
         setting.addEventListener('lightIntensityChange', (event) => {
             lManger.intensity = event.value;
+            viewer3D.allRender();
+        });
+        setting.addEventListener('toneMappingExposureChange', (event) => {
+            rManger.setToneMappingExposure(event.value);
             viewer3D.allRender();
         });
 

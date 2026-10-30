@@ -391,11 +391,8 @@ class ToolbarInit {
             rManger.glRender.setClearColor(event.color, 1.0);//设置渲染背景颜色
             viewer3D.allRender();
         });
-        //曝光强度
-        rManger.setToneMappingExposure(setting.environmentDefault._lightIntensity.value);
         setting.addEventListener('lightIntensityChange', (event) => {
-            // rManger.toneMappingExposure = event.value;
-            rManger.setToneMappingExposure(event.value);
+            lManger.intensity = event.value;
             viewer3D.allRender();
         });
 

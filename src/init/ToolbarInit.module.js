@@ -266,13 +266,12 @@ class ToolbarInit {
     }
 
     static skybox(viewer3D) {
-        const publicPath = './public/images/skyboxs/';
-        const urls = [ `${publicPath}px.jpg`, `${publicPath}nx.jpg`, `${publicPath}py.jpg`, `${publicPath}ny.jpg`, `${publicPath}pz.jpg`, `${publicPath}nz.jpg`];
-        const skyBox = new PluginPackage.SkyBox(viewer3D,{});
+        // Use the procedural sky by default; cubemap mode remains available
+        // to callers that explicitly configure six skybox URLs.
+        const skyBox = new PluginPackage.SkyBox(viewer3D,{ skyMode: 'procedural' });
         skyBox.addEventListener('render',()=>{
             viewer3D.allRender();
         })
-        skyBox.setSkyBoxUrls(urls);
         skyBox.enabled = true;
         return skyBox;
     }

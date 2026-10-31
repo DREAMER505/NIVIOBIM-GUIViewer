@@ -60,4 +60,4 @@ It upgrades enterprises from simply "viewing models" to having 3D application ca
 
 ---
 
-Last updated: March 2026
+Last updated: October 2026

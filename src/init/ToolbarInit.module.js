@@ -265,14 +265,13 @@ class ToolbarInit {
         return section;
     }
 
-    static skybox(viewer3D) {
-        const publicPath = './public/images/skyboxs/';
-        const urls = [ `${publicPath}px.jpg`, `${publicPath}nx.jpg`, `${publicPath}py.jpg`, `${publicPath}ny.jpg`, `${publicPath}pz.jpg`, `${publicPath}nz.jpg`];
-        const skyBox = new PluginPackage.SkyBox(viewer3D,{});
+    static skybox(viewer3D, parameters = {}) {
+        // Use the procedural sky by default; cubemap mode remains available
+        // to callers that explicitly configure six skybox URLs.
+        const skyBox = new PluginPackage.SkyBox(viewer3D,{ skyMode: 'procedural', ...parameters });
         skyBox.addEventListener('render',()=>{
             viewer3D.allRender();
         })
-        skyBox.setSkyBoxUrls(urls);
         skyBox.enabled = true;
         return skyBox;
     }
@@ -345,8 +344,9 @@ class ToolbarInit {
         selection.enableHover = appearanceDefault._mouseMover;
         rManger.progressEnabled = appearanceDefault._progressiveRendering;
         //3.env
-        rManger.glRender.setClearColor(environmentDefault._color, 1.0);//设置背景颜色
+        rManger.glRender.setClearColor(setting.viewportBackgroundColor, 1.0);//设置当前有效的渲染背景色
         lManger.intensity = environmentDefault._lightIntensity.value; //光照强度
+        rManger.setToneMappingExposure(environmentDefault._toneMappingExposure.value); //使用UI默认曝光
         //2.添加监听
         //2.1 config
         setting.addEventListener('reverseRotate', (event) => {
@@ -388,14 +388,15 @@ class ToolbarInit {
             rManger.progressEnabled = event.bool;
         })
         //2.3 evn
-        setting.addEventListener('color', (event) => {
-            rManger.glRender.setClearColor(event.color, 1.0);//设置背景颜色
+        setting.addEventListener('viewportBackgroundChange', (event) => {
+            rManger.glRender.setClearColor(event.color, 1.0);//设置渲染背景颜色
             viewer3D.allRender();
         });
-        //曝光强度
-        rManger.setToneMappingExposure(setting.environmentDefault._lightIntensity.value);
         setting.addEventListener('lightIntensityChange', (event) => {
-            // rManger.toneMappingExposure = event.value;
+            lManger.intensity = event.value;
+            viewer3D.allRender();
+        });
+        setting.addEventListener('toneMappingExposureChange', (event) => {
             rManger.setToneMappingExposure(event.value);
             viewer3D.allRender();
         });

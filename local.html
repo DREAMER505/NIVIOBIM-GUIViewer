@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>逆维悦动</title>
     <!--引入NIVIOBIM的css样式库-->
-    <link rel="stylesheet" type="text/css" href="vendor/NIVIOBIM-GraphicsEngineUI-SDK/ViewerUI-SDK@v2.2.0-rc2.css">
+    <link rel="stylesheet" type="text/css" href="vendor/NIVIOBIM-GraphicsEngineUI-SDK/ViewerUI-SDK@v3.0.0.css">
     <!-- 自定义的样式 -->
     <link rel="stylesheet" type="text/css" href="app.css">
 </head>
@@ -35,14 +35,14 @@
     </div>
     <!--引入NIVIOBIM的js库-->
     <script type="module">
-        import * as NIVIOBIM_UI_SDK from './vendor/NIVIOBIM-GraphicsEngineUI-SDK/ViewerUI-SDK@v2.2.0-rc2.js';
-        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/Viewer3D@v2.2.0-rc3.module.js';
+        import * as NIVIOBIM_UI_SDK from './vendor/NIVIOBIM-GraphicsEngineUI-SDK/ViewerUI-SDK@v3.0.0.js';
+        import * as NIVIOBIM_CORE_SDK from './vendor/NIVIOBIM-GraphicsEngine-SDK/core/Viewer3D@v3.0.0.module.js';
         window.NIVIOBIM_CORE_SDK = NIVIOBIM_CORE_SDK;
         window.NIVIOBIM_UI_SDK = NIVIOBIM_UI_SDK;
         // PluginPackage不预加载，在需要时动态加载
         window.loadPluginPackage = async () => {
             if (!window.NIVIOBIM_PLUGINS) {
-                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@v2.2.0-rc3.module.js');
+                const module = await import('./vendor/NIVIOBIM-GraphicsEngine-SDK/plugins/PluginPackage@v3.0.0.module.js');
                 window.NIVIOBIM_PLUGINS = module;
             }
             return window.NIVIOBIM_PLUGINS;

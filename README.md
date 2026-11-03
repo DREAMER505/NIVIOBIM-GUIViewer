@@ -257,6 +257,15 @@ A: 使用生产构建，启用 gzip 压缩，利用 CDN 加速。
 - `reverse`：处理左右键反选逻辑并显示上下文菜单
 - `clear`：清理菜单状态
 
+#### 设置持久化与视口网格
+
+- UI SDK 在浏览器 `localStorage` 中保存设置面板的配置、外观、环境和工具条选项。GUIViewer 初始化时通过 `gui.CARD.setting.getCurrentSettings()` 读取恢复后的快照，并将相机操作、视图立方、悬停、渐进式渲染、光照、曝光和背景参数应用到 Viewer3D。
+- 背景网格由 UI 的 `backgroundGridChange` 事件控制。网格开启时，GUIViewer 将 WebGL 清屏透明度设为 `0`，让画布下方的 CSS 网格可见；网格关闭时恢复不透明清屏。
+- 虚拟场景开启时，GUIViewer 临时隐藏网格并禁用网格开关；关闭虚拟场景后恢复开启前的网格偏好。临时隐藏不覆盖保存在浏览器中的偏好。虚拟场景期间的背景更新仍保持不透明清屏。
+- `viewportBackgroundChange` 会同步视口背景颜色，并按当前网格/虚拟场景状态设置清屏透明度。
+
+注意：GUIViewer 运行时依赖 `vendor/NIVIOBIM-GraphicsEngineUI-SDK/` 中包含 `getCurrentSettings()` 和网格事件接口的 UI SDK 产物。更新 UI 源码后，应同步对应 SDK，否则 GUIViewer 仍会加载旧接口。
+
 
 
 #### 剖切与测量联动事件
@@ -393,4 +402,4 @@ MIT License - 详见 LICENSE 文件
 
 ---
 
-最后更新: 2026年10月
+最后更新: 2026年11月

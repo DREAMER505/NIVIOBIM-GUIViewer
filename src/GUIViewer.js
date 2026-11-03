@@ -397,6 +397,34 @@ class GUIViewer{
                 const skybox = extensionManager.getPlugin(this.PLUGINS.VRScene[0], this.PLUGINS.VRScene[1]);
                 if (skybox) skybox.setParameters(event.parameters);
             });
+            const setting = gui.CARD.setting;
+            const gridToggle = setting._appearance._visualQualityOptimization._backgroundGrid;
+            const graphicsContainer = gui.graphicsEngineContainer;
+            let virtualSceneActive = false;
+            let savedGridPreference = null;
+            const syncVirtualSceneGrid = (active) => {
+                if (virtualSceneActive === active) return;
+                virtualSceneActive = active;
+                const currentGridPreference = setting.getCurrentSettings?.().appearance?.backgroundGrid
+                    ?? setting._getBackgroundGridEnabled?.()
+                    ?? true;
+
+                if (active) {
+                    savedGridPreference = currentGridPreference;
+                    gridToggle.disabled = true;
+                    gridToggle.checked = false;
+                    graphicsContainer.classList.remove('background-grid-enabled');
+                } else {
+                    const restoreGrid = typeof savedGridPreference === 'boolean'
+                        ? savedGridPreference
+                        : currentGridPreference;
+                    gridToggle.disabled = false;
+                    gridToggle.checked = restoreGrid;
+                    graphicsContainer.classList.toggle('background-grid-enabled', restoreGrid);
+                    savedGridPreference = null;
+                }
+                setting.dispatchEvent({ type: 'virtualSceneStateChange', bool: active });
+            };
             gui.toolbar.addEventListener('click',(event)=>{
                 const { target, active } = event.object;
                 if(target !== gui.toolbar.BUTTONS.VIRTUAL_SCENE) return;
@@ -404,8 +432,10 @@ class GUIViewer{
                 if(active === true){
                     const skybox = ToolbarInit.skybox(viewer3D, gui.CARD.virtualScene.parameters);
                     extensionManager.addPlugin(this.PLUGINS.VRScene[0],skybox,this.PLUGINS.VRScene[1]);
+                    syncVirtualSceneGrid(true);
                 }else{
                     extensionManager.removePlugin(this.PLUGINS.VRScene[0],this.PLUGINS.VRScene[1]);
+                    syncVirtualSceneGrid(false);
                 }
             });
 

@@ -259,6 +259,15 @@ This appendix is intended for developers, implementers, and maintainers. It serv
 - `reverse`: handles left/right reverse-click logic and shows the context menu
 - `clear`: clears the menu state
 
+#### Persisted Settings and Viewport Grid
+
+- The UI SDK saves the Configuration, Appearance, Environment, and Toolbar settings in the browser's `localStorage`. During initialization, GUIViewer reads the restored snapshot through `gui.CARD.setting.getCurrentSettings()` and applies camera controls, cube view, hover behavior, progressive rendering, lighting, exposure, and background values to Viewer3D.
+- The UI's `backgroundGridChange` event controls the viewport grid. When enabled, GUIViewer sets the WebGL clear alpha to `0`, revealing the CSS grid beneath the canvas. When disabled, it restores opaque clearing.
+- Enabling the virtual scene temporarily hides the grid and disables its toggle. Disabling the virtual scene restores the grid preference that was active before entry; this temporary suppression does not overwrite the browser-saved preference. The viewport remains opaque while the virtual scene is active.
+- `viewportBackgroundChange` updates the viewport color and applies clear transparency according to the current grid and virtual-scene state.
+
+Note: GUIViewer loads the UI SDK artifact from `vendor/NIVIOBIM-GraphicsEngineUI-SDK/`. It must include `getCurrentSettings()` and the grid event interface. After updating UI source, synchronize the corresponding SDK artifact or GUIViewer will continue loading an older interface.
+
 
 
 #### Section and Measurement Interaction Events
@@ -395,4 +404,4 @@ MIT License - See the LICENSE file for details.
 
 ---
 
-Last updated: October 2026
+Last updated: November 2026

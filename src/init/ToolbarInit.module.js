@@ -311,6 +311,12 @@ class ToolbarInit {
         const selection = viewer3D.selection;
 
         const setting = gui.CARD.setting;
+        const currentSettings = typeof setting.getCurrentSettings === 'function'
+            ? setting.getCurrentSettings()
+            : null;
+        const configSettings = currentSettings?.config;
+        const appearanceSettings = currentSettings?.appearance;
+        const environmentSettings = currentSettings?.environment;
         const {configDefault, environmentDefault, appearanceDefault} = setting;
         //1.初始化
         const VIEW_MODES = Object.freeze({
@@ -331,22 +337,40 @@ class ToolbarInit {
             }
         })
 
-        cManger.reverseRotate(configDefault.mouseConfig.mouseRight);
-        selection.reverseMouseButton(configDefault.mouseConfig.mouseRight);
+        cManger.reverseRotate(configSettings?.rightMouseRotate ?? configDefault.mouseConfig.mouseRight);
+        selection.reverseMouseButton(configSettings?.rightMouseRotate ?? configDefault.mouseConfig.mouseRight);
 
-        cManger.reverseDollyDirection(configDefault.mouseConfig.reDolly);
-        cManger.setRotateSpeed(configDefault.mouseConfig.rotateSpeed.value);
-        cManger.setTruckSpeed(configDefault.mouseConfig.truckSpeed.value);
-        cManger.setDollySpeed(configDefault.mouseConfig.dollySpeed.value);
-        cManger.setDampingFactor(configDefault.mouseConfig.dampingFactor.value);
+        cManger.reverseDollyDirection(configSettings?.reverseDolly ?? configDefault.mouseConfig.reDolly);
+        cManger.setRotateSpeed(configSettings?.rotationSpeed ?? configDefault.mouseConfig.rotateSpeed.value);
+        cManger.setTruckSpeed(configSettings?.moveSpeed ?? configDefault.mouseConfig.truckSpeed.value);
+        cManger.setDollySpeed(configSettings?.dollySpeed ?? configDefault.mouseConfig.dollySpeed.value);
+        cManger.setDampingFactor(configSettings?.damping ?? configDefault.mouseConfig.dampingFactor.value);
 
         //2.appearance
-        selection.enableHover = appearanceDefault._mouseMover;
-        rManger.progressEnabled = appearanceDefault._progressiveRendering;
+        selection.enableHover = appearanceSettings?.mouseHover ?? appearanceDefault._mouseMover;
+        rManger.progressEnabled = appearanceSettings?.progressiveRendering ?? appearanceDefault._progressiveRendering;
         //3.env
-        rManger.glRender.setClearColor(setting.viewportBackgroundColor, 1.0);//设置当前有效的渲染背景色
-        lManger.intensity = environmentDefault._lightIntensity.value; //光照强度
-        rManger.setToneMappingExposure(environmentDefault._toneMappingExposure.value); //使用UI默认曝光
+        let backgroundGridEnabled = appearanceSettings?.backgroundGrid ?? setting._getBackgroundGridEnabled?.() ?? true;
+        let virtualSceneActive = false;
+        let viewportBackgroundColor = setting.viewportBackgroundColor;
+        const updateRendererBackground = () => {
+            const gridVisible = backgroundGridEnabled && !virtualSceneActive;
+            rManger.glRender.setClearColor(viewportBackgroundColor, gridVisible ? 0 : 1);
+            viewer3D.allRender();
+        };
+        rManger.glRender.setClearColor(viewportBackgroundColor, backgroundGridEnabled ? 0 : 1);
+        lManger.intensity = environmentSettings?.lightIntensity ?? environmentDefault._lightIntensity.value;
+        rManger.setToneMappingExposure(environmentSettings?.toneMappingExposure ?? environmentDefault._toneMappingExposure.value);
+        const viewCubeEnabled = configSettings?.viewCube ?? configDefault.mouseConfig.viewCube;
+        if (viewCubeEnabled) gui.viewCube.show();
+        else gui.viewCube.hide();
+
+        // The UI emits startup events before GUIViewer subscribes. Expose a small
+        // adapter for the virtual-scene controller to suppress the grid temporarily.
+        setting.addEventListener('virtualSceneStateChange', (event) => {
+            virtualSceneActive = Boolean(event.bool);
+            updateRendererBackground();
+        });
         //2.添加监听
         //2.1 config
         setting.addEventListener('reverseRotate', (event) => {
@@ -358,6 +382,7 @@ class ToolbarInit {
         });
         gui.viewCube.addEventListener('close', () => {
             setting._config._mouseSetting._viewCube.checked = false;
+            setting.saveLocalSettings?.();
             //gui.viewCube.hide();
         });
         setting.addEventListener('viewCubeChange', (event) => {
@@ -389,8 +414,12 @@ class ToolbarInit {
         })
         //2.3 evn
         setting.addEventListener('viewportBackgroundChange', (event) => {
-            rManger.glRender.setClearColor(event.color, 1.0);//设置渲染背景颜色
-            viewer3D.allRender();
+            viewportBackgroundColor = event.color;
+            updateRendererBackground();
+        });
+        setting.addEventListener('backgroundGridChange', (event) => {
+            backgroundGridEnabled = Boolean(event.bool);
+            updateRendererBackground();
         });
         setting.addEventListener('lightIntensityChange', (event) => {
             lManger.intensity = event.value;

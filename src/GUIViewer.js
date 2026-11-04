@@ -300,6 +300,58 @@ class GUIViewer{
 
         //3.初始化设置
         ToolbarInit.setting(viewer3D,gui);
+
+        this._cubeViewControl = null;
+        this._cubeViewResizeObserver = null;
+        this._resizeCubeView = () => {
+            const cubeView = this._cubeViewControl;
+            const container = gui.viewCube.body;
+            if (!cubeView || !container) return false;
+
+            // Prefer the public API from the updated graphics-engine SDK.
+            if (typeof cubeView.resize === 'function') {
+                const resized = cubeView.resize();
+                if (resized) viewer3D.allRender();
+                return resized;
+            }
+
+            // Keep compatibility with the currently vendored SDK until it is rebuilt.
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const renderer = cubeView._glRender;
+            const camera = cubeView.getCamera?.();
+            if (width <= 0 || height <= 0 || !renderer?.setSize || !camera) return false;
+
+            renderer.setPixelRatio?.(window.devicePixelRatio || 1);
+            renderer.setSize(width, height);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix?.();
+            viewer3D.allRender();
+            return true;
+        };
+        this._scheduleCubeViewResize = () => {
+            if (typeof window.requestAnimationFrame === 'function') {
+                window.requestAnimationFrame(() => this._resizeCubeView());
+            } else {
+                this._resizeCubeView();
+            }
+        };
+        this._observeCubeViewContainer = (cubeView) => {
+            this._cubeViewControl = cubeView;
+            const ResizeObserverClass = window.ResizeObserver;
+            if (typeof ResizeObserverClass === 'function') {
+                this._cubeViewResizeObserver?.disconnect();
+                this._cubeViewResizeObserver = new ResizeObserverClass(() => {
+                    this._scheduleCubeViewResize();
+                });
+                this._cubeViewResizeObserver.observe(gui.viewCube.body);
+            }
+            this._scheduleCubeViewResize();
+        };
+        gui.CARD.setting.addEventListener('viewCubeChange', (event) => {
+            if (event.bool) this._scheduleCubeViewResize();
+        });
+
         /**
          * 工具栏事件初始化
          * @private
@@ -509,13 +561,21 @@ class GUIViewer{
         }
 
         this._cubeViewInit = (PluginPackage)=>{
-            //1.导航器初始化
-            const CubeView = PluginPackage.ViewCube;
-            const cubeView = new CubeView(viewer3D,{
+            const [pluginName, isUpdate] = this.PLUGINS.CubeView;
+            let cubeView = extensionManager.getPlugin(pluginName, isUpdate);
+
+            // Model initialization may run more than once. Keep one cube plugin
+            // and one observer for this GUI instance.
+            if (!cubeView) {
+                const CubeView = PluginPackage.ViewCube;
+                cubeView = new CubeView(viewer3D,{
                     containerDom:gui.viewCube.body,
                     fontDataUrl:`${config.Vendor_PATH}threeJs/fonts/helvetiker_regular.typeface.json`
                 });
-            extensionManager.addPlugin(this.PLUGINS.CubeView[0],cubeView,this.PLUGINS.CubeView[1]);
+                extensionManager.addPlugin(pluginName,cubeView,isUpdate);
+            }
+
+            this._observeCubeViewContainer(cubeView);
         }
 
         //添加模型加载事件。暂时不支持对多模型添加。
@@ -590,6 +650,8 @@ class GUIViewer{
      * viewer.dispose();
      */
     dispose(){
+        this._cubeViewResizeObserver?.disconnect();
+        this._cubeViewResizeObserver = null;
         this.viewer3D.dispose();
         this.gui.dispose();
     }

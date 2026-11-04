@@ -119,12 +119,12 @@ GUIViewer/
 ├── vendor/                 # 第三方SDK
 │   ├── NIVIOBIM-GraphicsEngine-SDK/               # 图形引擎SDK（子模块）
 │   └── NIVIOBIM-GraphicsEngineUI-SDK/             # UI界面SDK（子模块）
+├── sdk/                    # GUIViewer发布产物（独立子仓库，构建直接写入此目录）
 ├── public/                 # 静态资源
 │   ├── images/             # 图片资源
 │   │   ├── ground/         # 地面纹理
 │   │   └── skyboxs/        # 天空盒纹理
 │   └── models/             # 模型文件
-├── dist/                   # 构建输出目录（产物名带版本号，如 index@v3.0.0.js）
 ├── webpack.config.js       # Webpack配置
 ├── index.html              # 主页面
 ├── local.html              # 本地模式页面
@@ -176,8 +176,10 @@ config.currentLoadType = GUIViewer.Config.LoadType.Local; // 默认 SaaS，此�
 
 - 生产模式自动压缩和优化
 - CSS 单独提取和压缩
-- 静态资源自动复制到 dist 目录
+- 静态资源自动复制到 sdk 目录
 - 开发模式热重载
+
+> 生产构建直接更新 `sdk/` 子仓库中的发布文件，并在清理旧产物时保留其 Git 元数据和 README。`dist/` 不再是当前构建输出目录。
 
 
 

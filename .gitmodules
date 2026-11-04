@@ -4,3 +4,6 @@
 [submodule "vendor/NIVIOBIM-GraphicsEngineUI-SDK"]
 	path = vendor/NIVIOBIM-GraphicsEngineUI-SDK
 	url = https://gitee.com/nwydbim/NIVIOBIM-GraphicsEngineUI-SDK.git
+[submodule "sdk"]
+	path = sdk
+	url = https://gitee.com/nwydbim/niviobim-web3d-guiviewer-sdk.git

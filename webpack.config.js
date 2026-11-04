@@ -18,12 +18,22 @@ module.exports = (env, argv) => {
         },
         context: __dirname,
         output: {
-            path: path.join(__dirname,'dist'),
+            path: path.join(__dirname,'sdk'),
             filename: (pathData)=>{
                 console.log(`当前打包模块-${pathData.chunk.name}`);
                 return `${pathData.chunk.name}@v${version}.js`;
             },
-            clean: true,
+            clean: {
+                // SDK 是独立子仓库，清理构建产物时保留 Git 元数据和仓库说明。
+                keep: (asset) => [
+                    '.git',
+                    '.gitignore',
+                    'README.md',
+                    'README_EN.md',
+                    'favicon.ico',
+                    'public/images/weichat.JPG',
+                ].includes(asset),
+            },
         },
         // ===================== 开发服务器配置 =====================
         devServer: {
@@ -156,11 +166,7 @@ module.exports = (env, argv) => {
                 { 
                     from: 'public/images/', 
                     to: 'public/images/',
-                },
-                // 复制 favicon
-                { 
-                    from: './vendor/NIVIOBIM-GraphicsEngine-SDK/favicon.ico', 
-                    to: 'favicon.ico' 
+                    filter: (resourcePath) => !resourcePath.endsWith('.DS_Store'),
                 },
                 ]
             }),

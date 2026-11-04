@@ -121,12 +121,12 @@ GUIViewer/
 ├── vendor/                 # Third-party SDKs
 │   ├── NIVIOBIM-GraphicsEngine-SDK/               # Graphics engine SDK (submodule)
 │   └── NIVIOBIM-GraphicsEngineUI-SDK/             # UI SDK (submodule)
+├── sdk/                    # GUIViewer release artifacts (standalone submodule; build output)
 ├── public/                 # Static assets
 │   ├── images/             # Image assets
 │   │   ├── ground/         # Ground textures
 │   │   └── skyboxs/        # Skybox textures
 │   └── models/             # Model files
-├── dist/                   # Build output (artifact names include the version, e.g. index@v3.0.0.js)
 ├── webpack.config.js       # Webpack configuration
 ├── index.html              # Main page
 ├── local.html              # Local mode page
@@ -178,8 +178,10 @@ This project uses a highly optimized Webpack setup.
 
 - Automatic compression and optimization in production mode
 - CSS extracted and minified separately
-- Static assets automatically copied to the `dist` directory
+- Static assets automatically copied to the `sdk` directory
 - Hot reload in development mode
+
+> Production builds write release files directly to the `sdk/` submodule and preserve its Git metadata and README during cleanup. `dist/` is no longer the active build output directory.
 
 
 
